@@ -51,6 +51,8 @@ class ZeroCurve:
         index = bisect_left(self._times, time)
         if index == 0:
             return self._rates[0]
+        if index == len(self._times):
+            raise InputError("curve.date", "day-count tenor exceeds final node", "curve_coverage")
         if self._times[index] == time:
             return self._rates[index]
         with working_context():

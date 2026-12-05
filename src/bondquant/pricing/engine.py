@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, DecimalException
 
 from bondquant.calendars import CalendarRegistry
@@ -83,8 +84,8 @@ def price_bond(request: PricingRequest, calendars: CalendarRegistry | None = Non
                                           request.settlement_date)
     return PricingResult(request, PriceAmounts(total, schedule.accrued_interest(request.settlement_date)), rows)
 
-def curve_present_value(flows, curve: ZeroCurve, settlement):
-    from bondquant.conventions import year_fraction
+def curve_present_value(flows: tuple[CashFlow, ...], curve: ZeroCurve,
+                        settlement: date) -> tuple[Decimal, tuple[DiscountedFlow, ...]]:
     rows = []
     with working_context():
         try:
@@ -94,7 +95,7 @@ def curve_present_value(flows, curve: ZeroCurve, settlement):
                 value = flow.total * factor
                 if factor <= 0 or (flow.total > 0 and value <= 0):
                     raise InputError("price", "normalized present value underflowed", "numerical_range")
-                time = year_fraction(settlement, flow.payment_date, curve.snapshot.day_count)
+                time = curve.time(flow.payment_date) - curve.time(settlement)
                 rows.append(DiscountedFlow(flow, time, factor, value))
             total = sum((row.present_value for row in rows), Decimal(0))
         except DecimalException:

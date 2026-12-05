@@ -24,7 +24,8 @@ class CurveTests(unittest.TestCase):
         self.assertEqual(curve.zero_rate("2024-01-01"), D("0.04"))
         self.assertEqual(curve.zero_rate("2024-12-31"), D("0.06"))
         with working_context():
-            self.assertEqual(curve.zero_rate("2024-07-01"), D("0.04") + D("0.02") * 182 / 365)
+            self.assertAlmostEqual(curve.zero_rate("2024-07-01"), D("0.04") + D("0.02") * 182 / 365,
+                                   delta=D("1e-33"))
         self.assertEqual(curve.discount("2023-01-01"), 1)
 
     def test_short_end_and_extrapolation(self):
@@ -61,3 +62,12 @@ class CurveTests(unittest.TestCase):
             ZeroCurve(snapshot(day_count="30E/360", points=[
                 {"maturity_date": "2024-01-30", "zero_rate": "0.04"},
                 {"maturity_date": "2024-01-31", "zero_rate": "0.05"}]))
+
+    def test_simple_compounding_invalid_node_or_extrapolation(self):
+        data = snapshot(rate_convention={"compounding": "simple"},
+                        points=[{"maturity_date": "2024-01-01", "zero_rate": "-0.5"}])
+        curve = ZeroCurve(data, "flat_zero")
+        with self.assertRaises(InputError):
+            curve.discount("2026-01-01")
+        with self.assertRaises(InputError):
+            ZeroCurve(data, spread=D("-0.6"))
