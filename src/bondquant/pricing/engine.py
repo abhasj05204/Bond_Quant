@@ -9,6 +9,7 @@ from bondquant.domain.market import RateConvention
 from bondquant.domain.request import PricingRequest
 from bondquant.domain.result import PriceAmounts
 from bondquant.precision import decimal_text, working_context
+from bondquant.market import ZeroCurve
 from bondquant.pricing.discounting import discount_factor
 from bondquant.pricing.timing import TimedFlow, timed_flows
 
@@ -35,10 +36,16 @@ class PricingResult:
     def as_dict(self) -> dict:
         with working_context():
             face = self.request.bond.face_value
+            market = self.request.market
+            mode = ({"pricing_mode": "yield", "yield_rate": decimal_text(self.request.yield_rate)}
+                    if market is None else {"pricing_mode": "curve", "market_snapshot_id": market.snapshot_id,
+                                            "market_source": market.source, "market_as_of_date": market.as_of_date.isoformat(),
+                                            "credit_spread": decimal_text(self.request.credit_spread),
+                                            "extrapolation": market.extrapolation})
             return {"bond_id": self.request.bond.bond_id,
                     "currency": self.request.bond.currency,
                     "settlement_date": self.request.settlement_date.isoformat(),
-                    "pricing_mode": "yield", "yield_rate": decimal_text(self.request.yield_rate),
+                    **mode,
                     **self.amounts.as_dict(),
                     "clean_per_100": decimal_text(self.amounts.clean_price / face * 100),
                     "dirty_per_100": decimal_text(self.amounts.dirty_price / face * 100),
@@ -65,10 +72,31 @@ def present_value(flows: tuple[TimedFlow, ...], rate: Decimal,
 def price_bond(request: PricingRequest, calendars: CalendarRegistry | None = None) -> PricingResult:
     if not isinstance(request, PricingRequest):
         raise InputError("request", "expected PricingRequest")
-    if request.market is not None:
-        raise InputError("pricing_mode", "market curve pricing is not implemented yet", "unsupported_mode")
     schedule = generate_cashflows(request.bond, calendars)
-    flows = timed_flows(schedule, request.settlement_date)
-    convention = RateConvention(frequency=request.yield_frequency)
-    total, rows = present_value(flows, request.yield_rate, convention)
+    if request.market is None:
+        flows = timed_flows(schedule, request.settlement_date)
+        convention = RateConvention(frequency=request.yield_frequency)
+        total, rows = present_value(flows, request.yield_rate, convention)
+    else:
+        curve = ZeroCurve(request.market, request.market.extrapolation, request.credit_spread)
+        total, rows = curve_present_value(schedule.remaining(request.settlement_date), curve,
+                                          request.settlement_date)
     return PricingResult(request, PriceAmounts(total, schedule.accrued_interest(request.settlement_date)), rows)
+
+def curve_present_value(flows, curve: ZeroCurve, settlement):
+    from bondquant.conventions import year_fraction
+    rows = []
+    with working_context():
+        try:
+            denominator = curve.discount(settlement)
+            for flow in flows:
+                factor = curve.discount(flow.payment_date) / denominator
+                value = flow.total * factor
+                if factor <= 0 or (flow.total > 0 and value <= 0):
+                    raise InputError("price", "normalized present value underflowed", "numerical_range")
+                time = year_fraction(settlement, flow.payment_date, curve.snapshot.day_count)
+                rows.append(DiscountedFlow(flow, time, factor, value))
+            total = sum((row.present_value for row in rows), Decimal(0))
+        except DecimalException:
+            raise InputError("price", "curve present value exceeds numerical range", "numerical_range") from None
+    return total, tuple(rows)

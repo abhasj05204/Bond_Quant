@@ -52,12 +52,6 @@ class PricingTests(unittest.TestCase):
             ctx.prec = 3
             self.assertEqual(price_bond(request()).as_dict(), expected)
 
-    def test_market_mode_is_explicitly_rejected(self):
-        from tests.unit.test_market_request import REQUEST, MARKET
-        with self.assertRaises(InputError) as error:
-            price_bond(PricingRequest.from_mapping(REQUEST | {"market": MARKET}))
-        self.assertEqual(error.exception.code, "unsupported_mode")
-
     def test_adjusted_icma_partial_period(self):
         from datetime import date
         from bondquant.conventions import year_fraction

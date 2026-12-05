@@ -67,6 +67,7 @@ class MarketSnapshot:
     day_count: DayCount = DayCount.ACT_365F
     rate_convention: RateConvention = RateConvention()
     source: str = "provided"
+    extrapolation: str = "reject"
 
     def __post_init__(self):
         object.__setattr__(self, "snapshot_id", identifier(self.snapshot_id, "snapshot_id"))
@@ -75,6 +76,8 @@ class MarketSnapshot:
         object.__setattr__(self, "day_count", enum_value(DayCount, self.day_count, "curve.day_count"))
         if self.day_count == DayCount.ACT_ACT_ICMA:
             raise InputError("curve.day_count", "ACT/ACT ICMA requires a coupon reference schedule")
+        if self.extrapolation not in ("reject", "flat_zero"):
+            raise InputError("extrapolation", "expected reject or flat_zero")
         if self.source not in ("provided", "synthetic"):
             raise InputError("source", "expected provided or synthetic")
         if not isinstance(self.rate_convention, RateConvention):
@@ -94,7 +97,7 @@ class MarketSnapshot:
     @classmethod
     def from_mapping(cls, data: object) -> "MarketSnapshot":
         values = fields(data, {"snapshot_id", "as_of_date", "currency", "points"},
-                        {"day_count", "rate_convention", "source"}, "market")
+                        {"day_count", "rate_convention", "source", "extrapolation"}, "market")
         points = values["points"]
         if not isinstance(points, (list, tuple)) or not 1 <= len(points) <= 10000:
             raise InputError("points", "expected 1 to 10000 curve points")
