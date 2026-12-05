@@ -41,3 +41,9 @@
 - Review identified that chronological node ordering alone does not ensure strictly increasing day-count tenors: 30E/360 can map Jan 30 and Jan 31 to the same tenor. The curve constructor rejects coincident tenors, with a regression case.
 - Review also changed displayed discount horizons from a direct settlement-to-payment fraction to the difference of snapshot-relative tenors, ensuring consistency with normalization even for nonadditive conventions.
 - Curve inputs are zero rates, not quoted par instruments; no bootstrap or live feed is claimed. Synthetic samples are explicitly labeled.
+
+## Phase 7
+
+- ChatGPT (GPT-6.2) assisted with analytical and numerical risk measures, scenario repricing, CLI, tests and review.
+- CI run 47530173900 exposed an avoidable rounding error: the single-payment Macaulay duration was 5.000000000000000000000000000000001 instead of 5 because the implementation multiplied the present value by time before dividing by price. The revised implementation first computes normalized present-value weights, preserving an exact weight of one for a single cash flow. Closed-form regression checks cover the zero-coupon case.
+- Risk outputs distinguish derivative-based DV01 and the actual one-basis-point upward repricing loss (PV01). These names are explicitly defined because market terminology varies.
