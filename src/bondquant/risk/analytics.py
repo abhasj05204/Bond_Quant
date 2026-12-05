@@ -28,11 +28,11 @@ def analytical_risk(result: PricingResult) -> AnalyticalRisk:
             price = result.amounts.dirty_price
             m = Decimal(result.request.yield_frequency.payments_per_year)
             base = 1 + result.request.yield_rate / m
-            macaulay = sum((row.present_value * row.time for row in result.discounted_flows),
-                           Decimal(0)) / price
+            weights = tuple((row.present_value / price, row.time) for row in result.discounted_flows)
+            macaulay = sum((weight * time for weight, time in weights), Decimal(0))
             modified = macaulay / base
-            convexity = sum((row.present_value * row.time * (row.time + 1 / m)
-                             for row in result.discounted_flows), Decimal(0)) / price / base**2
+            convexity = sum((weight * time * (time + 1 / m)
+                             for weight, time in weights), Decimal(0)) / base**2
             return AnalyticalRisk(macaulay, modified, convexity, price * modified * BP)
         except DecimalException:
             raise InputError("risk", "analytical risk exceeds numerical range", "numerical_range") from None

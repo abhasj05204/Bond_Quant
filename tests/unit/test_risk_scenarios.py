@@ -32,3 +32,9 @@ class ScenarioTests(unittest.TestCase):
         spread = shifted_request(req, 25, "spread")
         self.assertEqual(spread.market, req.market)
         self.assertEqual(spread.credit_spread, Decimal("0.0025"))
+
+    def test_invalid_axis_rejected_before_repricing(self):
+        from bondquant.domain.errors import InputError
+        for axis in ("unknown", "spread"):
+            with self.assertRaises(InputError):
+                scenarios(request(), [0], axis=axis)

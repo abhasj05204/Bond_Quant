@@ -35,6 +35,10 @@ def scenarios(request: PricingRequest, shocks=DEFAULT_SHOCKS, *, axis="rate",
               calendars: CalendarRegistry | None = None) -> dict:
     if not isinstance(shocks, (tuple, list)) or not 1 <= len(shocks) <= 201:
         raise InputError("shocks", "expected 1 to 201 shocks")
+    if not isinstance(request, PricingRequest):
+        raise InputError("request", "expected PricingRequest")
+    if axis not in ("rate", "spread") or (axis == "spread" and request.market is None):
+        raise InputError("axis", "unsupported shock axis for pricing mode")
     baseline = price_bond(request, calendars).amounts
     rows = []
     with working_context():

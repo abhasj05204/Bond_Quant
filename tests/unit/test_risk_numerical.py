@@ -39,3 +39,8 @@ class NumericalRiskTests(unittest.TestCase):
         with localcontext() as ctx:
             ctx.prec = 3
             self.assertEqual(analyze_risk(request()), expected)
+
+    def test_zero_coupon_numerical_sensitivity(self):
+        result = analyze_risk(request("0.1", kind="zero_coupon", coupon_rate="0", frequency="none"), "0.01")
+        self.assertAlmostEqual(D(result["effective_duration"]), D(result["analytical"]["modified_duration"]),
+                               delta=D("1e-9"))
