@@ -7,6 +7,7 @@ from bondquant.domain.request import PricingRequest
 from bondquant.precision import decimal_text
 
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
+MAX_JSON_DEPTH = 32
 
 
 def _unique_keys(pairs):
@@ -22,13 +23,39 @@ def _reject_constant(value):
     raise InputError("request", f"nonfinite JSON value: {value}")
 
 
+def _check_depth(text: str) -> None:
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise InputError("request", "JSON nesting exceeds 32 levels", "invalid_json")
+        elif char in "]}":
+            depth -= 1
+            if depth < 0:
+                raise InputError("request", "invalid JSON nesting", "invalid_json")
+
+
 def load_request(path: Path) -> PricingRequest:
     with path.open("rb") as source:
         raw = source.read(MAX_REQUEST_BYTES + 1)
     if len(raw) > MAX_REQUEST_BYTES:
         raise InputError("request", "file exceeds 2 MiB limit", "request_too_large")
     try:
-        data = json.loads(raw.decode("utf-8"), parse_float=Decimal,
+        text = raw.decode("utf-8")
+        _check_depth(text)
+        data = json.loads(text, parse_float=Decimal,
                           parse_constant=_reject_constant, object_pairs_hook=_unique_keys)
     except InputError:
         raise

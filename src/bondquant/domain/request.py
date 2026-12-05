@@ -3,10 +3,11 @@ from datetime import date
 from decimal import Decimal
 
 from bondquant.domain.bond import BondTerms
-from bondquant.domain.conventions import CouponFrequency
+from bondquant.domain.conventions import Compounding, CouponFrequency
 from bondquant.domain.errors import InputError
 from bondquant.domain.market import MarketSnapshot, RateConvention, rate_value
 from bondquant.domain.validation import date_value, enum_value, fields
+from bondquant.precision import working_context
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,12 @@ class PricingRequest:
                 raise InputError("market.as_of_date", "cannot use future market data")
             if self.yield_frequency is not None:
                 raise InputError("yield_frequency", "not applicable to curve pricing")
+            convention = self.market.rate_convention
+            if convention.compounding == Compounding.PERIODIC:
+                with working_context():
+                    for point in self.market.points:
+                        if point.zero_rate + spread <= -convention.frequency.payments_per_year:
+                            raise InputError("credit_spread", "spread makes a periodic discount base nonpositive")
         else:
             if spread != 0:
                 raise InputError("credit_spread", "only applicable to curve pricing")

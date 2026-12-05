@@ -70,6 +70,7 @@ class PricingRequestTests(unittest.TestCase):
                    {"yield_rate": "-2"}, {"yield_rate": "0.05", "yield_frequency": "none"},
                    {"yield_rate": "0.05", "credit_spread": "0.01"},
                    {"market": MARKET, "yield_frequency": "annual"},
+                   {"market": MARKET, "credit_spread": "-0.99"},
                    {"market": MARKET | {"currency": "USD"}},
                    {"market": MARKET | {"as_of_date": "2026-03-02"}},
                    {"yield_rate": 0, "settlement_date": FIXED["maturity_date"]},

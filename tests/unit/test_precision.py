@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal, ROUND_DOWN, localcontext
+from decimal import Decimal, DefaultContext, Inexact, ROUND_DOWN, localcontext
 import unittest
 
 from bondquant.domain.errors import InputError
@@ -48,3 +48,17 @@ class PrecisionTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=4) as executor:
             results = list(executor.map(calculate, range(64)))
         self.assertEqual(len(set(results)), 1)
+
+    def test_context_does_not_inherit_default_traps(self):
+        previous = DefaultContext.traps[Inexact]
+        try:
+            DefaultContext.traps[Inexact] = True
+            with working_context() as ctx:
+                self.assertFalse(ctx.traps[Inexact])
+                self.assertEqual(Decimal(1) / Decimal(3), Decimal("0." + "3" * 34))
+        finally:
+            DefaultContext.traps[Inexact] = previous
+
+    def test_decimal_serialization_is_bounded(self):
+        with self.assertRaises(InputError):
+            decimal_text(Decimal("1e1000000"))

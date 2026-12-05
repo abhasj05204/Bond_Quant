@@ -1,5 +1,6 @@
 from contextlib import contextmanager
-from decimal import Context, Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
+from decimal import (Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+                     ROUND_HALF_EVEN, localcontext)
 import re
 
 from bondquant.domain.errors import InputError
@@ -17,7 +18,8 @@ DECIMAL_PATTERN = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?
 def working_context():
     # A caller's decimal settings must not change valuation results.
     with localcontext(Context(prec=WORKING_PRECISION, rounding=ROUND_HALF_EVEN,
-                              Emin=-999, Emax=999)) as ctx:
+                              Emin=-999, Emax=999, capitals=1, clamp=0,
+                              flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])) as ctx:
         yield ctx
 
 
@@ -47,6 +49,9 @@ def decimal_text(value: Decimal) -> str:
         raise InputError("amount", "expected a finite Decimal")
     if not value:
         return "0"
+    parts = value.as_tuple()
+    if len(parts.digits) > WORKING_PRECISION or not -1032 <= parts.exponent <= 999:
+        raise InputError("amount", "decimal output exceeds working range")
     text = format(value, "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
 

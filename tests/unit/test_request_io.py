@@ -57,3 +57,13 @@ class RequestIOTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(json.loads(result.stderr)["error"]["code"], "missing_field")
+
+    def test_depth_limit_does_not_count_quoted_brackets(self):
+        sample = json.loads((SAMPLES / "fixed_rate.json").read_text())
+        sample["note"] = "[" * 100 + '"quoted"' + "}" * 100
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "request.json"
+            path.write_text(json.dumps(sample))
+            with self.assertRaises(InputError) as error:
+                load_request(path)
+            self.assertEqual(error.exception.code, "unknown_field")
