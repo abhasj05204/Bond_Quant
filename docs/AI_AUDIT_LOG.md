@@ -57,3 +57,7 @@
 ## Phase 10 — API container readiness
 
 ChatGPT generated a Docker smoke check that retried connection refusals but not connection resets. The integration job passed while the container job failed with curl exit 56 immediately after docker run (run 47561898962). The port could accept a connection before Uvicorn was ready. The readiness probe now retries all transport errors with bounded connection and request timeouts. Final CI is the verification gate.
+
+## Phase 11 — Browser runner compatibility
+
+The generated browser workflow used ubuntu-latest with Playwright 1.51.1. Run 47562657033 passed the production build and typecheck but failed before browser execution because the runner resolved to unsupported Ubuntu 26.04. Pinning Ubuntu 24.04 preserves the browser test rather than skipping it. The same run reported npm audit warnings (including a critical advisory); dependency remediation and a fresh audit are required before public deployment.
