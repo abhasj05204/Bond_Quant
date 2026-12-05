@@ -49,7 +49,11 @@ def generate_schedule(bond: BondTerms) -> tuple[CouponPeriod, ...]:
     anchor = last or first or maturity
     grid = _grid(anchor, issue, maturity, step, bond.end_of_month)
     if first is not None and first not in grid:
-        raise InputError("first_coupon_date", "explicit stub dates must share a regular coupon roll")
+        # The last explicit coupon can be a clipped February date.
+        alternate = _grid(first, issue, maturity, step, bond.end_of_month)
+        if last is None or last not in alternate:
+            raise InputError("first_coupon_date", "explicit stub dates must share a regular coupon roll")
+        grid = alternate
     interior = [day for day in grid if issue < day < maturity
                 and (first is None or day >= first)
                 and (last is None or day <= last)]

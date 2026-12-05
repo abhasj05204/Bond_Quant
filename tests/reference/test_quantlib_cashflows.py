@@ -77,3 +77,13 @@ class CashFlowParity(unittest.TestCase):
         self.assertEqual(qdate(ours.flows[0].payment_date), reference.cashflows()[0].date())
         self.assertAlmostEqual(float(ours.flows[0].principal), reference.cashflows()[0].amount(), delta=1e-8)
         self.assertEqual(ours.accrued_interest("2027-01-01"), Decimal(0))
+
+    def test_short_last_stub(self):
+        last = date(2030, 7, 1)
+        self.compare_bond(make_bond(maturity_date="2030-10-15", penultimate_coupon_date=last,
+                                    day_count="ACT/ACT ICMA"), last=last)
+
+    def test_long_last_stub(self):
+        last = date(2030, 7, 1)
+        self.compare_bond(make_bond(maturity_date="2031-04-01", penultimate_coupon_date=last,
+                                    day_count="ACT/ACT ICMA"), last=last)

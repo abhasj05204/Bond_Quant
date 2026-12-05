@@ -73,3 +73,11 @@ class ScheduleTests(unittest.TestCase):
         periods = generate_schedule(make_bond(issue_date="2026-03-15", maturity_date="2031-02-10"))
         self.assertTrue(all(a.end == b.start for a, b in zip(periods, periods[1:])))
         self.assertTrue(all(p.start < p.end for p in periods))
+
+    def test_explicit_clipped_last_coupon_preserves_roll(self):
+        periods = generate_schedule(make_bond(issue_date="2024-01-15", maturity_date="2024-03-20",
+                                                first_coupon_date="2024-01-31",
+                                                penultimate_coupon_date="2024-02-29",
+                                                frequency="monthly", day_count="ACT/ACT ICMA"))
+        self.assertEqual([p.end for p in periods], [date(2024, 1, 31), date(2024, 2, 29), date(2024, 3, 20)])
+        self.assertEqual(periods[-1].reference.boundaries[-1], date(2024, 3, 31))

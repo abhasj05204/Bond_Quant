@@ -7,7 +7,7 @@ from bondquant import __version__
 from bondquant.cashflows import generate_cashflows
 from bondquant.calendars import CalendarRegistry, HolidayCalendar
 from bondquant.domain.errors import InputError
-from bondquant.domain.io import load_request, request_summary
+from bondquant.domain.io import load_json, load_request, request_summary
 
 
 def smoke(path: Path) -> dict[str, str]:
@@ -52,8 +52,7 @@ def main() -> int:
             request = load_request(args.input)
             calendars = []
             for path in args.calendar:
-                with path.open(encoding="utf-8") as source:
-                    calendars.append(HolidayCalendar.from_mapping(json.load(source)))
+                calendars.append(HolidayCalendar.from_mapping(load_json(path)))
             result = generate_cashflows(request.bond, CalendarRegistry(calendars)).as_dict(request.settlement_date)
     except InputError as exc:
         parser.exit(2, json.dumps({"error": exc.as_dict()}, sort_keys=True) + "\n")

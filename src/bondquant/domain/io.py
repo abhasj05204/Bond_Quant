@@ -47,7 +47,7 @@ def _check_depth(text: str) -> None:
                 raise InputError("request", "invalid JSON nesting", "invalid_json")
 
 
-def load_request(path: Path) -> PricingRequest:
+def load_json(path: Path) -> object:
     with path.open("rb") as source:
         raw = source.read(MAX_REQUEST_BYTES + 1)
     if len(raw) > MAX_REQUEST_BYTES:
@@ -61,7 +61,11 @@ def load_request(path: Path) -> PricingRequest:
         raise
     except (ValueError, InvalidOperation, RecursionError):
         raise InputError("request", "invalid JSON document", "invalid_json") from None
-    return PricingRequest.from_mapping(data)
+    return data
+
+
+def load_request(path: Path) -> PricingRequest:
+    return PricingRequest.from_mapping(load_json(path))
 
 
 def request_summary(request: PricingRequest) -> dict[str, str]:
