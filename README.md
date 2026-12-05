@@ -47,3 +47,5 @@ Phase 2 provides immutable financial input models, decimal policy, strict JSON i
 Phase 7 adds analytical yield duration and convexity, numerical effective sensitivities for yield and curve pricing, and rate/spread shock scenarios. See [risk analytics](docs/RISK.md).
 
 Phase 8 implements midpoint arc elasticity, Decimal log-log OLS, model diagnostics and bond-linked price scenarios. See [demand elasticity](docs/DEMAND.md).
+
+Phase 9 adds ordered batch valuation with sequential and process-based execution, per-row financial errors and compact results. Run `make batch`; see [batch pricing](docs/BATCH.md) for the contract and limits.

@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.batch import price_batch
 from bondquant.elasticity.data import DemandDataset
 from bondquant.elasticity.model import fit_demand
 from bondquant.elasticity.arc import arc_elasticity
@@ -78,10 +79,19 @@ def main() -> int:
     demand.add_argument("--change-pct", action="append")
     demand.add_argument("--extrapolate", action="store_true")
     demand.add_argument("--calendar", type=Path, action="append", default=[])
+    batch = commands.add_parser("batch", help="price a list of independent bond requests")
+    batch.add_argument("--input", type=Path, required=True)
+    batch.add_argument("--workers", type=int, default=1)
+    batch.add_argument("--calendar", type=Path, action="append", default=[])
+    batch.add_argument("--include-cashflows", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "smoke":
             result = smoke(args.input)
+        elif args.command == "batch":
+            calendars = [HolidayCalendar.from_mapping(load_json(path)) for path in args.calendar]
+            result = price_batch(load_json(args.input, max_bytes=128 * 1024 * 1024), workers=args.workers,
+                                 calendars=calendars, include_cashflows=args.include_cashflows)
         elif args.command == "demand":
             data = DemandDataset.from_mapping(load_json(args.input))
             model = fit_demand(data)
