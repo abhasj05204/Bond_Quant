@@ -73,3 +73,14 @@ class CalendarTests(unittest.TestCase):
                     self.assertLessEqual(result, day)
                 elif rule != BusinessDay.UNADJUSTED:
                     self.assertEqual(result.month, day.month)
+
+    def test_modified_adjustment_at_date_bounds(self):
+        calendar = HolidayCalendar("EDGE", holidays={date.max, date.min})
+        self.assertEqual(adjust(date.max, "modified_following", calendar), date(9999, 12, 30))
+        self.assertEqual(adjust(date.min, "modified_preceding", calendar), date(1, 1, 2))
+        with self.assertRaises(InputError):
+            adjust(date.max, "following", calendar)
+
+    def test_fully_closed_month_falls_back(self):
+        calendar = HolidayCalendar("CLOSED-AUGUST", holidays={date(2024, 8, day) for day in range(1, 32)})
+        self.assertEqual(adjust("2024-08-15", "modified_following", calendar), date(2024, 7, 31))

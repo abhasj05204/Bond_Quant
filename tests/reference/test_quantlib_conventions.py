@@ -59,3 +59,13 @@ class QuantLibParity(unittest.TestCase):
             for rule, qrule in rules.items():
                 expected = qcalendar.adjust(qdate(day), qrule)
                 self.assertEqual(adjust(day, rule, calendar), date(expected.year(), expected.month(), expected.dayOfMonth()))
+
+    def test_icma_long_stub(self):
+        a, b, c = date(2023, 10, 31), date(2024, 4, 30), date(2024, 10, 31)
+        start = date(2024, 1, 31)
+        reference = ReferenceSchedule((a, b, c), "semiannual")
+        counter = ql.ActualActual(ql.ActualActual.ISMA)
+        expected = (counter.yearFraction(qdate(start), qdate(b), qdate(a), qdate(b))
+                    + counter.yearFraction(qdate(b), qdate(c), qdate(b), qdate(c)))
+        self.assertAlmostEqual(float(year_fraction(start, c, DayCount.ACT_ACT_ICMA, reference)),
+                               expected, delta=2e-14)

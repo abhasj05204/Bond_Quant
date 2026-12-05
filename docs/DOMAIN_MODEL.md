@@ -4,7 +4,7 @@
 
 The initial domain is a fixed-rate bullet bond or a zero-coupon bullet bond. Rates are annual decimal fractions: 8% is 0.08, not 8. Face value, accrued interest and quoted amounts are absolute amounts in the bond currency. A redemption factor of 1 means repayment of 100% of face value. A positive fixed coupon and a nonzero frequency are required; a zero-coupon bond uses zero rate and frequency none. There is no embedded option, amortizing principal or floating reset in this version.
 
-BondTerms records contractual issue and maturity dates, currency, coupon and redemption terms, frequency, day-count convention, business-day rule, holiday calendar ID, EOM rule and optional first/penultimate coupon dates. The latter are unadjusted contractual dates; their feasibility and the resulting schedule will be checked in the schedule engine. An identifier's syntax is validated, but currency membership and holiday calendar existence are checked by the calendar registry when schedules are generated, not during structural term-sheet validation. No currency conversion is performed.
+BondTerms records contractual issue and maturity dates, currency, coupon and redemption terms, frequency, day-count convention, business-day rule, holiday calendar ID, EOM rule and optional first/penultimate coupon dates. The latter are unadjusted contractual dates; their feasibility and the resulting schedule will be checked in the schedule engine. An identifier's syntax is validated, but currency membership is not verified against an external currency list. The calendar registry resolves holiday calendar identifiers; schedule generation will use it rather than structural term-sheet validation. No currency conversion is performed.
 
 ## Valuation input
 

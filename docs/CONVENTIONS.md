@@ -15,7 +15,7 @@ The date layer is independent of bond pricing and HTTP. Call `year_fraction(star
 
 For the US rule, a starting February month-end becomes day 30; the ending February month-end also becomes 30 when both original dates are February month-ends. An ending day 31 is clipped if the adjusted starting day is 30. This is the QuantLib USA variant, not Bond Basis or the ISDA European variant. These variants are not interchangeable. Do not assume additivity for US 30/360 across arbitrary split dates.
 
-The ISDA calculation combines partial endpoint years and counts intervening full years in constant time. ICMA requires a ReferenceSchedule of increasing regular/notional coupon boundaries covering the accrual interval; no frequency inference from irregular payment dates. Adjacent boundaries must match the frequency and a plausible regular roll. The schedule generator must construct boundaries from a consistent contractual anchor and EOM rule in Phase 4. A binary search locates the first overlapping interval. Rational intermediates are converted to Decimal only once under the 34-digit context.
+The ISDA calculation combines partial endpoint years and counts intervening full years in constant time. ICMA requires a ReferenceSchedule of increasing regular/notional coupon boundaries covering the accrual interval; no frequency inference from irregular payment dates. Adjacent boundaries must match the frequency, and all boundaries must be consistent with a single nominal roll day, accounting for clipped month-ends. The schedule generator must construct boundaries from a consistent contractual anchor and EOM rule in Phase 4. A binary search locates the first overlapping interval. Rational intermediates are converted to Decimal only once under the 34-digit context.
 
 ## Calendars
 
@@ -34,6 +34,6 @@ python -m pip install --no-deps -r requirements-reference.txt
 PYTHONPATH=src python -m unittest discover -s tests/reference -v
 ```
 
-The reference workflow explicitly requires the package, preventing optional skips from being mistaken for parity. It compares five date-count rules on seeded pairs, ICMA on a fixed reference period, and all business-day adjustments against a weekend calendar. Float-based reference comparisons use 2e-14 absolute tolerance, not a claim of 34-digit reference accuracy. Exact rational hand-calculated cases, irregular ICMA stubs, calendar edge cases and additivity checks supplement this suite.
+The reference workflow explicitly requires the package, preventing optional skips from being mistaken for parity. It compares five date-count rules on seeded pairs, ICMA on a fixed reference period and a long stub, and all business-day adjustments against a weekend calendar. Float-based reference comparisons use 2e-14 absolute tolerance, not a claim of 34-digit reference accuracy. Exact rational hand-calculated cases, irregular ICMA stubs, calendar edge cases and additivity checks supplement this suite.
 
 References: https://strata.opengamma.io/day_counts/ and https://github.com/lballabio/QuantLib/blob/master/ql/time/daycounters/thirty360.hpp .

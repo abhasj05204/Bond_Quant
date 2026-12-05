@@ -15,6 +15,8 @@ def _walk(day: date, direction: int, calendar: HolidayCalendar,
         try:
             day += timedelta(days=direction)
         except OverflowError:
+            if stay_in_month:
+                return None
             raise InputError("date", "adjusted date exceeds calendar range") from None
         if stay_in_month and (day.year, day.month) != origin:
             return None

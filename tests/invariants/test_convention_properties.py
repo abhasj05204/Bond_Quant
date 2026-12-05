@@ -47,3 +47,9 @@ class ConventionInvariants(unittest.TestCase):
             b = year_fraction("2024-02-29", "2024-03-31", DayCount.THIRTY_360_US)
             whole = year_fraction("2024-01-31", "2024-03-31", DayCount.THIRTY_360_US)
             self.assertNotEqual(a + b, whole)
+
+    def test_icma_rejects_roll_drift_after_february(self):
+        with self.assertRaises(InputError):
+            ReferenceSchedule(("2024-01-31", "2024-02-29", "2024-03-29"), "monthly")
+        reference = ReferenceSchedule(("2024-01-30", "2024-02-29", "2024-03-30"), "monthly")
+        self.assertEqual(len(reference.boundaries), 3)
