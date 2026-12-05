@@ -4,6 +4,9 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.domain.market import MarketSnapshot
+from bondquant.market import ZeroCurve
+from bondquant.precision import decimal_text
 from bondquant.pricing.engine import price_bond
 from bondquant.pricing.yield_solver import solve_yield
 from bondquant.cashflows import generate_cashflows
@@ -44,17 +47,29 @@ def main() -> int:
     cashflows = commands.add_parser("cashflows", help="generate remaining contractual payments")
     cashflows.add_argument("--input", type=Path, required=True)
     cashflows.add_argument("--calendar", type=Path, action="append", default=[])
-    pricing = commands.add_parser("price", help="price a bond using a flat yield")
+    pricing = commands.add_parser("price", help="price a bond using a yield or market curve")
     solver = commands.add_parser("yield", help="solve yield from a target price")
     for command in (pricing, solver):
         command.add_argument("--input", type=Path, required=True)
         command.add_argument("--calendar", type=Path, action="append", default=[])
     solver.add_argument("--target-price", required=True)
     solver.add_argument("--dirty", action="store_true", help="target is dirty rather than clean price")
+    curve = commands.add_parser("curve", help="inspect a market snapshot")
+    curve.add_argument("--input", type=Path, required=True)
+    curve.add_argument("--date", action="append", default=[])
+    curve.add_argument("--spread", default="0")
     args = parser.parse_args()
     try:
         if args.command == "smoke":
             result = smoke(args.input)
+        elif args.command == "curve":
+            snapshot = MarketSnapshot.from_mapping(load_json(args.input))
+            curve = ZeroCurve(snapshot, snapshot.extrapolation, args.spread)
+            days = args.date or [p.maturity_date.isoformat() for p in snapshot.points]
+            result = {"snapshot_id": snapshot.snapshot_id, "source": snapshot.source,
+                      "as_of_date": snapshot.as_of_date.isoformat(), "currency": snapshot.currency,
+                      "points": [{"date": day, "zero_rate": decimal_text(curve.zero_rate(day)),
+                                  "discount_factor": decimal_text(curve.discount(day))} for day in days]}
         elif args.command == "validate":
             result = request_summary(load_request(args.input))
         else:

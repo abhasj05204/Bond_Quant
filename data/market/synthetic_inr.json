@@ -1,0 +1,24 @@
+{
+  "snapshot_id": "SYN-INR-20260301",
+  "as_of_date": "2026-03-01",
+  "currency": "INR",
+  "source": "synthetic",
+  "day_count": "ACT/365F",
+  "rate_convention": {
+    "compounding": "continuous"
+  },
+  "points": [
+    {
+      "maturity_date": "2027-03-01",
+      "zero_rate": "0.065"
+    },
+    {
+      "maturity_date": "2029-03-01",
+      "zero_rate": "0.07"
+    },
+    {
+      "maturity_date": "2032-03-01",
+      "zero_rate": "0.073"
+    }
+  ]
+}
