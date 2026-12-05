@@ -1,0 +1,20 @@
+{
+  "bond": {
+    "bond_id": "SYN-STUB-01",
+    "currency": "INR",
+    "kind": "fixed_rate",
+    "face_value": "1000000",
+    "coupon_rate": "0.0725",
+    "issue_date": "2026-02-15",
+    "maturity_date": "2030-10-31",
+    "frequency": "semiannual",
+    "day_count": "ACT/ACT ICMA",
+    "business_day": "modified_following",
+    "first_coupon_date": "2026-04-30",
+    "penultimate_coupon_date": "2030-04-30",
+    "end_of_month": true
+  },
+  "valuation_date": "2026-03-01",
+  "settlement_date": "2026-03-03",
+  "yield_rate": "0.071"
+}

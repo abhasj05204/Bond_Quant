@@ -1,9 +1,14 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: run test docker
+.PHONY: run validate test docker
 run:
 	$(PYTHON) -m bondquant smoke --input data/samples/engine.json
+
+validate:
+	$(PYTHON) -m bondquant validate --input data/samples/fixed_rate.json
+	$(PYTHON) -m bondquant validate --input data/samples/zero_coupon.json
+	$(PYTHON) -m bondquant validate --input data/samples/irregular_coupon.json
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v

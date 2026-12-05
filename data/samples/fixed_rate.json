@@ -1,0 +1,17 @@
+{
+  "bond": {
+    "bond_id": "SYN-FIXED-01",
+    "currency": "INR",
+    "kind": "fixed_rate",
+    "face_value": "10000",
+    "coupon_rate": "0.08",
+    "issue_date": "2026-01-01",
+    "maturity_date": "2031-01-01",
+    "frequency": "semiannual",
+    "day_count": "ACT/365F",
+    "business_day": "modified_following"
+  },
+  "valuation_date": "2026-03-01",
+  "settlement_date": "2026-03-03",
+  "yield_rate": "0.10"
+}

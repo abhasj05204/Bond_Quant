@@ -4,6 +4,8 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.domain.errors import InputError
+from bondquant.domain.io import load_request, request_summary
 
 
 def smoke(path: Path) -> dict[str, str]:
@@ -33,9 +35,16 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("smoke", help="validate a foundation sample")
     check.add_argument("--input", type=Path, required=True)
+    validate = commands.add_parser("validate", help="validate financial terms without pricing")
+    validate.add_argument("--input", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = smoke(args.input)
+        if args.command == "smoke":
+            result = smoke(args.input)
+        else:
+            result = request_summary(load_request(args.input))
+    except InputError as exc:
+        parser.exit(2, json.dumps({"error": exc.as_dict()}, sort_keys=True) + "\n")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f"Invalid sample: {exc}\n")
     print(json.dumps(result, sort_keys=True))
