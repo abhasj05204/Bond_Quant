@@ -4,6 +4,8 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.pricing.engine import price_bond
+from bondquant.pricing.yield_solver import solve_yield
 from bondquant.cashflows import generate_cashflows
 from bondquant.calendars import CalendarRegistry, HolidayCalendar
 from bondquant.domain.errors import InputError
@@ -42,6 +44,13 @@ def main() -> int:
     cashflows = commands.add_parser("cashflows", help="generate remaining contractual payments")
     cashflows.add_argument("--input", type=Path, required=True)
     cashflows.add_argument("--calendar", type=Path, action="append", default=[])
+    pricing = commands.add_parser("price", help="price a bond using a flat yield")
+    solver = commands.add_parser("yield", help="solve yield from a target price")
+    for command in (pricing, solver):
+        command.add_argument("--input", type=Path, required=True)
+        command.add_argument("--calendar", type=Path, action="append", default=[])
+    solver.add_argument("--target-price", required=True)
+    solver.add_argument("--dirty", action="store_true", help="target is dirty rather than clean price")
     args = parser.parse_args()
     try:
         if args.command == "smoke":
@@ -53,7 +62,13 @@ def main() -> int:
             calendars = []
             for path in args.calendar:
                 calendars.append(HolidayCalendar.from_mapping(load_json(path)))
-            result = generate_cashflows(request.bond, CalendarRegistry(calendars)).as_dict(request.settlement_date)
+            registry = CalendarRegistry(calendars)
+            if args.command == "price":
+                result = price_bond(request, registry).as_dict()
+            elif args.command == "yield":
+                result = solve_yield(request, args.target_price, clean=not args.dirty, calendars=registry).as_dict()
+            else:
+                result = generate_cashflows(request.bond, registry).as_dict(request.settlement_date)
     except InputError as exc:
         parser.exit(2, json.dumps({"error": exc.as_dict()}, sort_keys=True) + "\n")
     except (OSError, ValueError, KeyError, TypeError) as exc:

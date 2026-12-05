@@ -1,0 +1,16 @@
+{
+  "bond": {
+    "bond_id": "SYN-ZERO-01",
+    "currency": "INR",
+    "kind": "zero_coupon",
+    "face_value": "10000",
+    "coupon_rate": "0",
+    "issue_date": "2026-01-01",
+    "maturity_date": "2031-01-01",
+    "frequency": "none",
+    "day_count": "ACT/365F"
+  },
+  "valuation_date": "2026-03-01",
+  "settlement_date": "2026-03-03",
+  "yield_rate": "0.07"
+}

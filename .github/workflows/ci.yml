@@ -18,6 +18,9 @@ jobs:
             python -m bondquant validate --input data/samples/$file.json
             python -m bondquant cashflows --input data/samples/$file.json
           done
+          for file in fixed_rate irregular_coupon zero_coupon_yield; do
+            python -m bondquant price --input data/samples/$file.json
+          done
   container:
     runs-on: ubuntu-latest
     steps:
@@ -25,3 +28,4 @@ jobs:
       - run: make docker
       - run: docker run --rm bondquant:local validate --input data/samples/fixed_rate.json
       - run: docker run --rm bondquant:local cashflows --input data/samples/fixed_rate.json
+      - run: docker run --rm bondquant:local price --input data/samples/fixed_rate.json
