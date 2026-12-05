@@ -15,6 +15,7 @@ make cashflows
 make price
 make curve
 make risk
+make demand
 make test
 ```
 
@@ -26,7 +27,7 @@ python -m bondquant price --input data/samples/fixed_rate.json
 python -m unittest discover -s tests -v
 ```
 
-`make run` now executes five synthetic flat-yield and curve valuations. The final evaluation command must include demand analytics and complete within 180 seconds, including required setup. `make validate` and the `smoke` CLI remain available for input checks.
+`make run` now executes five synthetic flat-yield and curve valuations plus bond-linked demand estimation. The final evaluation command must complete within 180 seconds, including required setup. `make validate` and the `smoke` CLI remain available for input checks.
 
 ## Structure
 
@@ -44,3 +45,5 @@ The pricing flow will be term validation → conventions → schedule → cash f
 Phase 2 provides immutable financial input models, decimal policy, strict JSON ingestion and structural validation for fixed-rate and zero-coupon bonds. Phase 3 adds day-count fractions, business-day adjustments, bounded holiday calendars and anchored month arithmetic. Phase 4 generates coupon schedules, remaining cash flows, redemption and accrued interest. Phase 5 implements periodic flat-yield valuation, clean and dirty prices, individual discounted cash flows and bounded yield inversion. Phase 6 adds market snapshots, linear zero-rate interpolation, explicit extrapolation and settlement-normalized curve pricing. See [market curves](docs/MARKET_CURVES.md). See [pricing mathematics](docs/PRICING.md). See [cash-flow conventions](docs/CASHFLOWS.md). See [conventions](docs/CONVENTIONS.md). Use `make validate` to validate three synthetic financial requests. See [domain model](docs/DOMAIN_MODEL.md) for units, bounds and limitations. The frontend uses a committed npm lockfile and `npm ci`; production build and typecheck passed in GitHub Actions on Node 22.16.0. Python smoke tests and Docker execution passed in CI. See `docs/PHASES.md` for the remaining work.
 
 Phase 7 adds analytical yield duration and convexity, numerical effective sensitivities for yield and curve pricing, and rate/spread shock scenarios. See [risk analytics](docs/RISK.md).
+
+Phase 8 implements midpoint arc elasticity, Decimal log-log OLS, model diagnostics and bond-linked price scenarios. See [demand elasticity](docs/DEMAND.md).

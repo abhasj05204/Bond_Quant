@@ -9,7 +9,7 @@ Target Commit Hash: [pending submission freeze; exact SHA also provided separate
 Build a deterministic, high-throughput bond valuation engine handling market data, term-sheet conventions, day counts, cash-flow schedules and demand elasticity.
 
 ## 2. Solution Approach with usecase
-The CLI validates inputs and generates contractual cash flows, including accrued interest and redemption. Flat-yield pricing discounts these cash flows to settlement and computes clean/dirty prices and implied yield. Market curve pricing is supported; demand analytics remains pending.
+The CLI validates inputs and generates contractual cash flows, including accrued interest and redemption. Flat-yield pricing discounts these cash flows to settlement and computes clean/dirty prices and implied yield. Market curve pricing is supported; demand analytics estimates constant price elasticity from validated observations and simulates price shocks.
 
 ## 3. User Interface Design
 Planned financial analytics dashboard and independent CLI.
@@ -18,7 +18,7 @@ Planned financial analytics dashboard and independent CLI.
 The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; day-count fractions use exact rational intermediates before decimal conversion, while explicit holiday calendars govern business-day adjustment. Anchored coupon schedules construct notional reference periods for ICMA; adjusted payment dates remain distinct from accrual dates. Periodic discount factors are (1+y/m)^(-mt); the sum of discounted payments gives dirty price, and accrued interest is subtracted for clean price. A bounded Decimal bisection solves implied yield. Market zero rates are linearly interpolated in day-count time; discount factors are normalized to settlement by D(payment)/D(settlement). REST and Next.js integration will reuse this core.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Cash-flow tests check principal conservation, contiguous periods, deterministic schedules and settlement filtering. Price monotonicity, notional scaling, yield round trips and concurrent repeatability are tested. Analytical and numerical risk derivatives, notional scaling and shock scenarios are tested. Batch parity remains pending.
+Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Cash-flow tests check principal conservation, contiguous periods, deterministic schedules and settlement filtering. Price monotonicity, notional scaling, yield round trips and concurrent repeatability are tested. Analytical and numerical risk derivatives, notional scaling and shock scenarios are tested. Demand tests check closed-form elasticity, unit invariance, independent OLS and coverage. Batch parity remains pending.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Pending actual measurements.

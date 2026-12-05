@@ -47,3 +47,9 @@
 - ChatGPT (GPT-6.2) assisted with analytical and numerical risk measures, scenario repricing, CLI, tests and review.
 - CI run 47530173900 exposed an avoidable rounding error: the single-payment Macaulay duration was 5.000000000000000000000000000000001 instead of 5 because the implementation multiplied the present value by time before dividing by price. The revised implementation first computes normalized present-value weights, preserving an exact weight of one for a single cash flow. Closed-form regression checks cover the zero-coupon case.
 - Risk outputs distinguish derivative-based DV01 and the actual one-basis-point upward repricing loss (PV01). These names are explicitly defined because market terminology varies.
+
+## Phase 8
+
+- ChatGPT (GPT-6.2) assisted with demand models, estimation, scenario integration and verification.
+- CI run 47559526841 caught a wrong AI-generated test expectation: for price 100 to 300 and quantity 100 to 0, midpoint percentage changes are +100% and -200%, so arc elasticity is -2, not -4. The implemented formula was correct; the independent hand calculation corrected the test, not the formula.
+- Constant observed quantity is treated explicitly as zero elasticity and undefined R-squared, avoiding artificial residual noise from rounded logarithms. Synthetic observations are illustrative; fitted diagnostics do not establish causal elasticity or out-of-sample predictive accuracy.
