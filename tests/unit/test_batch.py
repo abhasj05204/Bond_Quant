@@ -7,6 +7,8 @@ import tempfile
 import unittest
 
 from bondquant.batch import price_batch
+from bondquant.domain.request import PricingRequest
+from bondquant.calendars import HolidayCalendar
 from bondquant.domain.errors import InputError
 from bondquant.domain.io import load_json, load_request
 from bondquant.pricing.engine import price_bond
@@ -24,7 +26,6 @@ class BatchPricingTests(unittest.TestCase):
         result = price_batch(self.requests, include_cashflows=True)
         self.assertEqual(result["succeeded"], 5)
         for raw, row in zip(self.requests, result["results"]):
-            from bondquant.domain.request import PricingRequest
             self.assertEqual(row["result"], price_bond(PricingRequest.from_mapping(raw)).as_dict())
 
     def test_parallel_order_errors_and_duplicates(self):
@@ -50,6 +51,15 @@ class BatchPricingTests(unittest.TestCase):
                 price_batch(requests)
         with self.assertRaises(InputError):
             price_batch(self.requests, include_cashflows=1)
+
+    def test_shared_calendar_and_typed_parallel_requests(self):
+        requests = [load_request(SAMPLES / "fixed_rate.json"),
+                    load_request(SAMPLES / "zero_coupon.json")]
+        calendars = (HolidayCalendar("CUSTOM"),)
+        self.assertEqual(price_batch(requests, calendars=calendars, workers=2),
+                         price_batch(requests, calendars=calendars))
+        with self.assertRaises(InputError):
+            price_batch(requests, calendars=calendars * 2)
 
     def test_typed_request(self):
         request = load_request(SAMPLES / "fixed_rate.json")
