@@ -16,6 +16,7 @@ jobs:
           python -m bondquant smoke --input data/samples/engine.json
           for file in fixed_rate zero_coupon irregular_coupon; do
             python -m bondquant validate --input data/samples/$file.json
+            python -m bondquant cashflows --input data/samples/$file.json
           done
   container:
     runs-on: ubuntu-latest
@@ -23,3 +24,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: make docker
       - run: docker run --rm bondquant:local validate --input data/samples/fixed_rate.json
+      - run: docker run --rm bondquant:local cashflows --input data/samples/fixed_rate.json

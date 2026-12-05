@@ -4,6 +4,8 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.cashflows import generate_cashflows
+from bondquant.calendars import CalendarRegistry, HolidayCalendar
 from bondquant.domain.errors import InputError
 from bondquant.domain.io import load_request, request_summary
 
@@ -37,12 +39,22 @@ def main() -> int:
     check.add_argument("--input", type=Path, required=True)
     validate = commands.add_parser("validate", help="validate financial terms without pricing")
     validate.add_argument("--input", type=Path, required=True)
+    cashflows = commands.add_parser("cashflows", help="generate remaining contractual payments")
+    cashflows.add_argument("--input", type=Path, required=True)
+    cashflows.add_argument("--calendar", type=Path, action="append", default=[])
     args = parser.parse_args()
     try:
         if args.command == "smoke":
             result = smoke(args.input)
-        else:
+        elif args.command == "validate":
             result = request_summary(load_request(args.input))
+        else:
+            request = load_request(args.input)
+            calendars = []
+            for path in args.calendar:
+                with path.open(encoding="utf-8") as source:
+                    calendars.append(HolidayCalendar.from_mapping(json.load(source)))
+            result = generate_cashflows(request.bond, CalendarRegistry(calendars)).as_dict(request.settlement_date)
     except InputError as exc:
         parser.exit(2, json.dumps({"error": exc.as_dict()}, sort_keys=True) + "\n")
     except (OSError, ValueError, KeyError, TypeError) as exc:
