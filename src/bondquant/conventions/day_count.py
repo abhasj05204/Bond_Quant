@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 
-from bondquant.conventions.dates import is_month_end
+from bondquant.conventions.dates import add_months, is_month_end
 from bondquant.domain.conventions import CouponFrequency, DayCount
 from bondquant.domain.errors import InputError
 from bondquant.domain.validation import date_value, enum_value
@@ -27,6 +27,13 @@ class ReferenceSchedule:
         freq = enum_value(CouponFrequency, self.frequency, "reference.frequency")
         if freq == CouponFrequency.NONE:
             raise InputError("reference.frequency", "coupon frequency required")
+        months = 12 // freq.payments_per_year
+        for left, right in zip(dates, dates[1:]):
+            if (right.year - left.year) * 12 + right.month - left.month != months:
+                raise InputError("reference.boundaries", "notional periods must match coupon frequency")
+            if not (add_months(left, months) == right or add_months(right, -months) == left
+                    or (is_month_end(left) and is_month_end(right))):
+                raise InputError("reference.boundaries", "notional periods must follow a regular roll rule")
         object.__setattr__(self, "boundaries", dates)
         object.__setattr__(self, "frequency", freq)
 
