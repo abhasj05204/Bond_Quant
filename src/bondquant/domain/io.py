@@ -50,8 +50,12 @@ def _check_depth(text: str) -> None:
 def load_json(path: Path, *, max_bytes: int = MAX_REQUEST_BYTES) -> object:
     with path.open("rb") as source:
         raw = source.read(max_bytes + 1)
+    return decode_json(raw, max_bytes=max_bytes)
+
+
+def decode_json(raw: bytes, *, max_bytes: int = MAX_REQUEST_BYTES) -> object:
     if len(raw) > max_bytes:
-        raise InputError("request", f"file exceeds {max_bytes} byte limit", "request_too_large")
+        raise InputError("request", f"input exceeds {max_bytes} byte limit", "request_too_large")
     try:
         text = raw.decode("utf-8")
         _check_depth(text)
