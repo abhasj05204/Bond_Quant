@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: run validate cashflows price curve risk demand batch test docker
+.PHONY: run validate cashflows price curve risk demand batch test docker api api-test api-docker
 run: price demand
 
 validate:
@@ -41,3 +41,13 @@ test:
 docker:
 	docker build -t bondquant:local .
 	docker run --rm bondquant:local
+
+api:
+	$(PYTHON) -m uvicorn bondquant.api:app --host 127.0.0.1 --port 8000
+
+api-test:
+	$(PYTHON) -m unittest tests.unit.test_api -v
+
+api-docker:
+	docker build -f Dockerfile.api -t bondquant-api:local .
+	docker run --rm -p 8000:8000 bondquant-api:local
