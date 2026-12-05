@@ -1,0 +1,9 @@
+[project]
+name = "bondquant"
+version = "0.1.0"
+description = "Deterministic fixed-income valuation engine"
+requires-python = ">=3.12,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false
