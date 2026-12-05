@@ -53,3 +53,7 @@
 - ChatGPT (GPT-6.2) assisted with demand models, estimation, scenario integration and verification.
 - CI run 47559526841 caught a wrong AI-generated test expectation: for price 100 to 300 and quantity 100 to 0, midpoint percentage changes are +100% and -200%, so arc elasticity is -2, not -4. The implemented formula was correct; the independent hand calculation corrected the test, not the formula.
 - Constant observed quantity is treated explicitly as zero elasticity and undefined R-squared, avoiding artificial residual noise from rounded logarithms. Synthetic observations are illustrative; fitted diagnostics do not establish causal elasticity or out-of-sample predictive accuracy.
+
+## Phase 10 — API container readiness
+
+ChatGPT generated a Docker smoke check that retried connection refusals but not connection resets. The integration job passed while the container job failed with curl exit 56 immediately after docker run (run 47561898962). The port could accept a connection before Uvicorn was ready. The readiness probe now retries all transport errors with bounded connection and request timeouts. Final CI is the verification gate.
