@@ -12,7 +12,7 @@ test('pricing workstation uses the real API and invalidates obsolete results', a
   expect(response.ok()).toBeTruthy();
   const price = await response.json();
   await expect(page.locator('.metric').first().locator('strong')).toHaveAttribute(
-    'title', price.clean_price.replace(/\B(?=(\d{3})+(?!\d))(?=\d*\.)/g, ','));
+    'title', price.clean_price.split('.').map((part, i) => i === 0 ? part.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : part).join('.'));
   const [download] = await Promise.all([
     page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click(),
   ]);
