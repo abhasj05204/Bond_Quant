@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Core checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,8 +14,12 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           python -m bondquant smoke --input data/samples/engine.json
+          for file in fixed_rate zero_coupon irregular_coupon; do
+            python -m bondquant validate --input data/samples/$file.json
+          done
   container:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: make docker
+      - run: docker run --rm bondquant:local validate --input data/samples/fixed_rate.json

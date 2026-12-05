@@ -15,10 +15,10 @@ Planned: validate inputs, generate contractual cash flows, discount against an e
 Planned financial analytics dashboard and independent CLI.
 
 ## 4. System Architecture & Technical Approach
-Planned modular Python core, REST adapter and Next.js frontend. Detailed mathematical formulation pending implementation.
+The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; the pricing formula and curve interpolation are pending. REST and Next.js integration will reuse this core.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Planned deterministic pricing, principal conservation, price identity, monotonicity under supported assumptions, and batch consistency tests.
+Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Financial invariants such as principal conservation, monotonicity and batch parity remain pending.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Pending actual measurements.
@@ -27,6 +27,6 @@ Pending actual measurements.
 Pending profiling, reference validation and 10× workload analysis.
 
 ## 8. AI Assistance Audit Log
-ChatGPT (GPT-6.2) assisted with planning and initial scaffolding. See `docs/AI_AUDIT_LOG.md`.
+ChatGPT (GPT-6.2) assisted with planning, scaffolding, domain modelling and tests. The audit documents noncanonical date acceptance, a deeply nested JSON error classification defect, and inherited decimal traps, including their fixes. See `docs/AI_AUDIT_LOG.md`.
 
 *Working draft; not ready for submission.*

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from bondquant.domain.errors import InputError
-from bondquant.precision import decimal_text, working_context
+from bondquant.precision import decimal_text, working_context, working_decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,8 +13,8 @@ class PriceAmounts:
 
     def __post_init__(self):
         for name in ("dirty_price", "accrued_interest"):
-            value = getattr(self, name)
-            if not isinstance(value, Decimal) or not value.is_finite() or value < 0:
+            value = working_decimal(getattr(self, name), name)
+            if value < 0:
                 raise InputError(name, "expected a nonnegative finite Decimal")
         if not self.dirty_price:
             raise InputError("dirty_price", "must be positive for a live bond")

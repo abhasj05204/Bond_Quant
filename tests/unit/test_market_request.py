@@ -91,3 +91,9 @@ class PricingRequestTests(unittest.TestCase):
             PriceAmounts(0.1, Decimal(0))
         with self.assertRaises(InputError):
             PriceAmounts(Decimal(0), Decimal(0))
+
+    def test_out_of_range_price_components(self):
+        for dirty, accrued in ((Decimal("1e1000"), Decimal(0)), (Decimal(100), Decimal("-1")),
+                               (Decimal("1" * 35), Decimal(0))):
+            with self.subTest(dirty=dirty, accrued=accrued), self.assertRaises(InputError):
+                PriceAmounts(dirty, accrued)

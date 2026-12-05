@@ -44,14 +44,21 @@ def decimal_value(value: object, field: str) -> Decimal:
     return number if number else Decimal(0)
 
 
-def decimal_text(value: Decimal) -> str:
+def working_decimal(value: object, field: str) -> Decimal:
     if not isinstance(value, Decimal) or not value.is_finite():
-        raise InputError("amount", "expected a finite Decimal")
+        raise InputError(field, "expected a finite Decimal")
+    if value:
+        parts = value.as_tuple()
+        if (len(parts.digits) > WORKING_PRECISION or not -1032 <= parts.exponent <= 999
+                or value.adjusted() > 999):
+            raise InputError(field, "decimal output exceeds working range")
+    return value
+
+
+def decimal_text(value: Decimal) -> str:
+    value = working_decimal(value, "amount")
     if not value:
         return "0"
-    parts = value.as_tuple()
-    if len(parts.digits) > WORKING_PRECISION or not -1032 <= parts.exponent <= 999:
-        raise InputError("amount", "decimal output exceeds working range")
     text = format(value, "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
 
