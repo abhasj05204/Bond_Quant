@@ -16,19 +16,6 @@ jobs:
       - name: Install and verify
         working-directory: frontend
         run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-          fi
           npm ci
           npm run build
           npm run typecheck
-      - name: Export initial lockfile
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        working-directory: frontend
-        run: |
-          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
-            echo 'LOCKFILE_BEGIN'
-            base64 -w 0 package-lock.json
-            echo
-            echo 'LOCKFILE_END'
-          fi

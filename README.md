@@ -36,4 +36,4 @@ The pricing flow will be term validation → conventions → schedule → cash f
 
 ## Development status
 
-Phase 1 foundation only. Frontend dependencies have direct version pins but have not been installed or transitively locked. The Docker image build and GitHub Actions have not been verified. See `docs/PHASES.md` for the remaining work.
+Phase 1 foundation only. The frontend uses a committed npm lockfile and `npm ci`; production build and typecheck passed in GitHub Actions on Node 22.16.0. Python smoke tests and Docker execution passed in CI. See `docs/PHASES.md` for the remaining work.

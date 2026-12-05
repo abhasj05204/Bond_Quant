@@ -1,3 +1,12 @@
 # Dashboard foundation
 
-This is a minimal Next.js App Router scaffold, not the finished dashboard. The core evaluation does not depend on it. Direct dependencies are provisional exact pins; before using this frontend, verify security advisories, resolve and commit a pnpm lockfile, and run typecheck and production build. Registry access was unavailable when these files were created.
+This is the initial Next.js App Router scaffold. The core evaluation does not depend on it.
+
+Use Node 22.16.0 and run:
+
+```sh
+npm ci
+npm run dev
+```
+
+To check the production build, run `npm run build` followed by `npm run typecheck`. Direct and transitive dependencies are locked in `package-lock.json`. The initial production build and typecheck passed on GitHub Actions. Recheck dependency advisories before public deployment.
