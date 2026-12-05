@@ -47,11 +47,11 @@ def _check_depth(text: str) -> None:
                 raise InputError("request", "invalid JSON nesting", "invalid_json")
 
 
-def load_json(path: Path) -> object:
+def load_json(path: Path, *, max_bytes: int = MAX_REQUEST_BYTES) -> object:
     with path.open("rb") as source:
-        raw = source.read(MAX_REQUEST_BYTES + 1)
-    if len(raw) > MAX_REQUEST_BYTES:
-        raise InputError("request", "file exceeds 2 MiB limit", "request_too_large")
+        raw = source.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise InputError("request", f"file exceeds {max_bytes} byte limit", "request_too_large")
     try:
         text = raw.decode("utf-8")
         _check_depth(text)
