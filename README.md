@@ -4,7 +4,7 @@ Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Eng
 
 BondQuant is a fixed-income valuation engine with a planned REST API and analytics dashboard. The financial core will remain independent of the web application.
 
-## Run the foundation
+## Run the engine
 
 Requires Python 3.12+ and Make. No third-party Python packages are needed for this phase.
 
@@ -12,6 +12,7 @@ Requires Python 3.12+ and Make. No third-party Python packages are needed for th
 make run
 make validate
 make cashflows
+make price
 make test
 ```
 
@@ -19,11 +20,11 @@ On Windows without Make:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m bondquant smoke --input data/samples/engine.json
+python -m bondquant price --input data/samples/fixed_rate.json
 python -m unittest discover -s tests -v
 ```
 
-`make run` currently checks the sample input and emits a deterministic foundation response. It does **not** price bonds yet. The final evaluation command will run actual end-to-end valuations and must complete within 180 seconds, including the required setup.
+`make run` now executes three synthetic flat-yield valuations. The final evaluation command must include market curves and demand analytics and complete within 180 seconds, including required setup. `make validate` and the `smoke` CLI remain available for input checks.
 
 ## Structure
 
@@ -38,4 +39,4 @@ The pricing flow will be term validation → conventions → schedule → cash f
 
 ## Development status
 
-Phase 2 provides immutable financial input models, decimal policy, strict JSON ingestion and structural validation for fixed-rate and zero-coupon bonds. Phase 3 adds day-count fractions, business-day adjustments, bounded holiday calendars and anchored month arithmetic. Phase 4 generates coupon schedules, remaining cash flows, redemption and accrued interest. Discounting and bond valuation are not yet implemented. See [cash-flow conventions](docs/CASHFLOWS.md). See [conventions](docs/CONVENTIONS.md). Use `make validate` to validate three synthetic financial requests. See [domain model](docs/DOMAIN_MODEL.md) for units, bounds and limitations. The frontend uses a committed npm lockfile and `npm ci`; production build and typecheck passed in GitHub Actions on Node 22.16.0. Python smoke tests and Docker execution passed in CI. See `docs/PHASES.md` for the remaining work.
+Phase 2 provides immutable financial input models, decimal policy, strict JSON ingestion and structural validation for fixed-rate and zero-coupon bonds. Phase 3 adds day-count fractions, business-day adjustments, bounded holiday calendars and anchored month arithmetic. Phase 4 generates coupon schedules, remaining cash flows, redemption and accrued interest. Phase 5 implements periodic flat-yield valuation, clean and dirty prices, individual discounted cash flows and bounded yield inversion. Curve pricing remains for Phase 6. See [pricing mathematics](docs/PRICING.md). See [cash-flow conventions](docs/CASHFLOWS.md). See [conventions](docs/CONVENTIONS.md). Use `make validate` to validate three synthetic financial requests. See [domain model](docs/DOMAIN_MODEL.md) for units, bounds and limitations. The frontend uses a committed npm lockfile and `npm ci`; production build and typecheck passed in GitHub Actions on Node 22.16.0. Python smoke tests and Docker execution passed in CI. See `docs/PHASES.md` for the remaining work.

@@ -18,7 +18,7 @@ Payment dates are adjusted using the term-sheet business-day rule and resolved h
 
 Settlement must be on or after issue, strictly before contractual maturity, and before the adjusted redemption payment. A payment on settlement belongs to the seller; remaining flows are those with payment dates strictly after settlement. For each unpaid coupon, accrued interest equals the full coupon if its contractual accrual period has ended, the partial contractual coupon if settlement is inside the period, or zero if the period has not started. Thus a delayed coupon can contribute its entire amount in addition to the next period's partial accrual; an already paid early coupon is excluded. Zero-coupon accrued interest is zero.
 
-This is an explicit no-ex-coupon entitlement policy, not a universal market settlement convention. The engine does not model ex-dividend periods, adjusted accrual dates, payment lags, floating coupons or amortization. Calendar existence is checked here, and actual market calendars must be supplied by the caller when needed. Discounting and clean/dirty valuation follow in Phase 5.
+This is an explicit no-ex-coupon entitlement policy, not a universal market settlement convention. The engine does not model ex-dividend periods, adjusted accrual dates, payment lags, floating coupons or amortization. Calendar existence is checked here, and actual market calendars must be supplied by the caller when needed. Flat-yield discounting and clean/dirty valuation are implemented; see PRICING.md.
 
 ## Commands
 

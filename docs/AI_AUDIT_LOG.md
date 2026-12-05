@@ -27,3 +27,10 @@
 - Review identified a valid explicit-stub schedule that the initial implementation rejected: Jan 31 and Feb 29 on a monthly grid with EOM disabled. The last explicit coupon is clipped, so anchoring exclusively to Feb 29 loses the nominal day 31. The generator now tries the explicit first coupon as a fallback and requires the last coupon to lie on that same grid. Regression coverage verifies the following notional date is Mar 31.
 - Calendar file ingestion initially used an unrestricted JSON reader separate from the existing request parser. Reused the bounded reader and tested duplicate key rejection rather than introducing a second validation policy.
 - Reference comparisons cover ordinary fixed-rate and zero-coupon bonds and explicit stubs. The non-ex-coupon entitlement policy is intentionally explicit; reference parity is not claimed for every delayed or early coupon settlement case.
+
+## Phase 5
+
+- ChatGPT (GPT-6.2) assisted with discounting, yield pricing, inversion, CLI, reference tests and review.
+- Review identified a mismatch between the solver's original term-sheet decimal input bounds and the larger price outputs produced by valid large notionals. The solver now accepts bounded working-precision monetary values, including their serialized decimal strings. A large-notional round-trip regression verifies both representations.
+- Review refined the adjusted ICMA timing rule: for a preceding payment inside the active accrual period, the reference-period fraction to actual payment replaces a mixed ACT/365F subtraction. Other adjusted-date cases have an explicitly documented policy rather than an unsupported claim of universal market parity.
+- QuantLib comparisons are double precision reference checks, not a proof of 34-digit accuracy. The engine's bisection and numerical range limits are documented separately.

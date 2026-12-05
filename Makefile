@@ -2,8 +2,7 @@ PYTHON ?= python
 export PYTHONPATH := src
 
 .PHONY: run validate cashflows price test docker
-run:
-	$(PYTHON) -m bondquant smoke --input data/samples/engine.json
+run: price
 
 validate:
 	$(PYTHON) -m bondquant validate --input data/samples/fixed_rate.json

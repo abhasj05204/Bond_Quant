@@ -25,6 +25,6 @@ Models are frozen and validate on construction, including direct Python calls. U
 
 ## Try it
 
-Run `make validate` from the repository root. The three sample files describe a regular fixed-rate bond with a flat yield, a zero-coupon bond with a synthetic curve, and an irregular fixed-rate term sheet. They are illustrative, not live financial data. The command returns a deterministic validation summary only. Date conventions, contractual schedules, cash flows and accrued interest are implemented. Use `make cashflows` to inspect payment amounts. Discount factors and valuation remain for later phases.
+Run `make validate` from the repository root. The three sample files describe a regular fixed-rate bond with a flat yield, a zero-coupon bond with a synthetic curve, and an irregular fixed-rate term sheet. They are illustrative, not live financial data. The command returns a deterministic validation summary only. Date conventions, contractual schedules, cash flows and accrued interest are implemented. Use `make cashflows` to inspect payment amounts. Flat-yield discounting and valuation are implemented. Curve interpolation and curve valuation remain for Phase 6.
 
 Tests cover accepted and rejected terms, exact fractional tokens, repeated and parallel decimal operations, independent caller/default contexts, output serialization and hostile JSON inputs.

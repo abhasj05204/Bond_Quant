@@ -7,4 +7,4 @@ COPY data/calendars/ data/calendars/
 RUN useradd --system --uid 10001 bondquant
 USER bondquant
 ENTRYPOINT ["python", "-m", "bondquant"]
-CMD ["smoke", "--input", "data/samples/engine.json"]
+CMD ["price", "--input", "data/samples/fixed_rate.json"]
