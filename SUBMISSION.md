@@ -15,7 +15,7 @@ Planned: validate inputs, generate contractual cash flows, discount against an e
 Planned financial analytics dashboard and independent CLI.
 
 ## 4. System Architecture & Technical Approach
-The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; the pricing formula and curve interpolation are pending. REST and Next.js integration will reuse this core.
+The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; day-count fractions use exact rational intermediates before decimal conversion, while explicit holiday calendars govern business-day adjustment. The pricing formula and curve interpolation are pending. REST and Next.js integration will reuse this core.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Financial invariants such as principal conservation, monotonicity and batch parity remain pending.
