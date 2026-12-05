@@ -1,0 +1,25 @@
+name: API checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    container: python:3.12.12-slim
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: pip install -r requirements-api-test.txt
+      - run: python -m unittest tests.unit.test_api -v
+        env:
+          PYTHONPATH: src
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: docker build -f Dockerfile.api -t bondquant-api:local .
+      - run: |
+          docker run -d --name bondquant-api -p 8000:8000 bondquant-api:local
+          trap 'docker logs bondquant-api; docker rm -f bondquant-api' EXIT
+          curl --retry 15 --retry-all-errors --retry-delay 1 --connect-timeout 2 --max-time 5 --fail http://localhost:8000/health
+          python -c 'import json; print(json.dumps({"request": json.load(open("data/samples/fixed_rate.json"))}))' > /tmp/price.json
+          curl --fail -H 'Content-Type: application/json' --data-binary @/tmp/price.json http://localhost:8000/v1/price
