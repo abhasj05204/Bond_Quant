@@ -34,3 +34,10 @@
 - Review identified a mismatch between the solver's original term-sheet decimal input bounds and the larger price outputs produced by valid large notionals. The solver now accepts bounded working-precision monetary values, including their serialized decimal strings. A large-notional round-trip regression verifies both representations.
 - Review refined the adjusted ICMA timing rule: for a preceding payment inside the active accrual period, the reference-period fraction to actual payment replaces a mixed ACT/365F subtraction. Other adjusted-date cases have an explicitly documented policy rather than an unsupported claim of universal market parity.
 - QuantLib comparisons are double precision reference checks, not a proof of 34-digit accuracy. The engine's bisection and numerical range limits are documented separately.
+
+## Phase 6
+
+- ChatGPT (GPT-6.2) assisted with curve construction, market input, pricing integration and tests.
+- Review identified that chronological node ordering alone does not ensure strictly increasing day-count tenors: 30E/360 can map Jan 30 and Jan 31 to the same tenor. The curve constructor rejects coincident tenors, with a regression case.
+- Review also changed displayed discount horizons from a direct settlement-to-payment fraction to the difference of snapshot-relative tenors, ensuring consistency with normalization even for nonadditive conventions.
+- Curve inputs are zero rates, not quoted par instruments; no bootstrap or live feed is claimed. Synthetic samples are explicitly labeled.

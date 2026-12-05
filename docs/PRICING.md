@@ -4,7 +4,7 @@ All amounts are absolute bond currency units. Rates are annual decimal fractions
 
 ## Discount factors
 
-For periodic compounding with frequency m, DF(t) = (1 + y/m)^(-m*t). The base must be positive. The shared primitive also supports simple DF(t) = 1/(1+y*t) and continuous DF(t) = exp(-y*t), for use by the later curve engine. The public flat-yield request uses periodic compounding only.
+For periodic compounding with frequency m, DF(t) = (1 + y/m)^(-m*t). The base must be positive. The shared primitive also supports simple DF(t) = 1/(1+y*t) and continuous DF(t) = exp(-y*t), also used by the market curve engine. The public flat-yield request uses periodic compounding only.
 
 Dirty price = sum(CF_i * DF_i). Clean price = dirty price - accrued interest. Quotes per 100 are absolute price divided by face value times 100. No display rounding is performed. Every discounted payment includes its date, horizon, factor and present value. A zero yield gives the undiscounted sum; negative yields are supported within the rate and numerical domains.
 
@@ -26,4 +26,4 @@ PYTHONPATH=src python -m bondquant price --input data/samples/fixed_rate.json
 PYTHONPATH=src python -m bondquant yield --input data/samples/fixed_rate.json --target-price 9500
 ```
 
-The target is clean by default; add --dirty for dirty price. All sample inputs are synthetic. MarketSnapshot pricing remains explicitly unsupported until Phase 6.
+The target is clean by default; add --dirty for dirty price. All sample inputs are synthetic. MarketSnapshot pricing is now available; see MARKET_CURVES.md. The yield solver still accepts flat-yield requests only.
