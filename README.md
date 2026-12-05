@@ -2,7 +2,7 @@
 
 Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Engine.
 
-BondQuant is a fixed-income valuation engine with a planned REST API and analytics dashboard. The financial core will remain independent of the web application.
+BondQuant is a fixed-income valuation engine with a REST API and planned analytics dashboard. The financial core will remain independent of the web application.
 
 ## Run the engine
 
@@ -49,3 +49,5 @@ Phase 7 adds analytical yield duration and convexity, numerical effective sensit
 Phase 8 implements midpoint arc elasticity, Decimal log-log OLS, model diagnostics and bond-linked price scenarios. See [demand elasticity](docs/DEMAND.md).
 
 Phase 9 adds ordered batch valuation with sequential and process-based execution, per-row financial errors and compact results. Run `make batch`; see [batch pricing](docs/BATCH.md) for the contract and limits.
+
+Phase 10 exposes the core through FastAPI. Install `requirements-api.txt`, run `make api`, and open http://localhost:8000/docs. See [HTTP API](docs/API.md) for request contracts, limits and Docker execution.
