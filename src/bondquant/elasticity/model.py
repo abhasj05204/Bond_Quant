@@ -19,6 +19,8 @@ class DemandModel:
     max_price: Decimal
 
     def predict(self, price: Decimal, *, extrapolate: bool = False) -> Decimal:
+        if type(extrapolate) is not bool:
+            raise InputError("extrapolate", "expected boolean")
         price = working_decimal(price, "price")
         if price <= 0:
             raise InputError("price", "expected positive price")
@@ -62,10 +64,11 @@ def fit_demand(dataset: DemandDataset) -> DemandModel:
             sxx = sum(x*x for x, _ in centered)
             if sxx <= Decimal("1e-40"):
                 raise InputError("observations", "insufficient log-price variation", "unidentifiable_elasticity")
-            slope = sum(x*y for x, y in centered) / sxx
-            sse = sum((y - slope*x)**2 for x, y in centered)
+            constant_quantity = len({r.quantity for r in dataset.observations}) == 1
+            slope = Decimal(0) if constant_quantity else sum(x*y for x, y in centered) / sxx
+            sse = Decimal(0) if constant_quantity else sum((y - slope*x)**2 for x, y in centered)
             sst = sum(y*y for _, y in centered)
-            r2 = None if len({r.quantity for r in dataset.observations}) == 1 else 1 - sse/sst
+            r2 = None if constant_quantity else 1 - sse/sst
             return DemandModel(dataset, slope, mx, my, r2, (sse/n).sqrt(),
                                (sse/(n-2)/sxx).sqrt(),
                                min(r.price for r in dataset.observations),

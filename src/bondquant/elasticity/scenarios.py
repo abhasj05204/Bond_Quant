@@ -44,6 +44,8 @@ def price_scenarios(model: DemandModel, base_price: Decimal, changes=DEFAULT_CHA
 
 def bond_price_scenarios(model: DemandModel, pricing: PricingResult, changes=DEFAULT_CHANGES,
                          *, extrapolate: bool = False) -> dict:
+    if not isinstance(model, DemandModel):
+        raise InputError("model", "expected DemandModel")
     if not isinstance(pricing, PricingResult):
         raise InputError("pricing", "expected PricingResult")
     bond = pricing.request.bond
