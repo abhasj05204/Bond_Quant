@@ -1,0 +1,39 @@
+# BondQuant
+
+Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Engine.
+
+BondQuant is a fixed-income valuation engine with a planned REST API and analytics dashboard. The financial core will remain independent of the web application.
+
+## Run the foundation
+
+Requires Python 3.12+ and Make. No third-party Python packages are needed for this phase.
+
+```sh
+make run
+make test
+```
+
+On Windows without Make:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m bondquant smoke --input data/samples/engine.json
+python -m unittest discover -s tests -v
+```
+
+`make run` currently checks the sample input and emits a deterministic foundation response. It does **not** price bonds yet. The final evaluation command will run actual end-to-end valuations and must complete within 180 seconds, including the required setup.
+
+## Structure
+
+- `src/bondquant`: independent financial core and entry points
+- `tests`: automated checks
+- `data/samples`: synthetic sample inputs
+- `frontend`: Next.js dashboard foundation
+- `benchmarks`: benchmark scripts and measured outputs (planned)
+- `docs`: architecture, development plan and AI audit
+
+The pricing flow will be term validation → conventions → schedule → cash flows → discounting → valuation → analytics. CLI and API will call the same core.
+
+## Development status
+
+Phase 1 foundation only. Frontend dependencies have direct version pins but have not been installed or transitively locked. The Docker image build and GitHub Actions have not been verified. See `docs/PHASES.md` for the remaining work.
