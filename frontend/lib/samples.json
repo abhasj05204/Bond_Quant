@@ -1,0 +1,96 @@
+{
+  "fixed_rate": {
+    "bond": {
+      "bond_id": "SYN-FIXED-01",
+      "currency": "INR",
+      "kind": "fixed_rate",
+      "face_value": "10000",
+      "coupon_rate": "0.08",
+      "issue_date": "2026-01-01",
+      "maturity_date": "2031-01-01",
+      "frequency": "semiannual",
+      "day_count": "ACT/365F",
+      "business_day": "modified_following"
+    },
+    "valuation_date": "2026-03-01",
+    "settlement_date": "2026-03-03",
+    "yield_rate": "0.10"
+  },
+  "fixed_rate_curve": {
+    "bond": {
+      "bond_id": "SYN-FIXED-01",
+      "currency": "INR",
+      "kind": "fixed_rate",
+      "face_value": "10000",
+      "coupon_rate": "0.08",
+      "issue_date": "2026-01-01",
+      "maturity_date": "2031-01-01",
+      "frequency": "semiannual",
+      "day_count": "ACT/365F",
+      "business_day": "modified_following"
+    },
+    "valuation_date": "2026-03-01",
+    "settlement_date": "2026-03-03",
+    "market": {
+      "snapshot_id": "SYN-INR-20260301",
+      "as_of_date": "2026-03-01",
+      "currency": "INR",
+      "source": "synthetic",
+      "day_count": "ACT/365F",
+      "rate_convention": {
+        "compounding": "continuous"
+      },
+      "points": [
+        {
+          "maturity_date": "2027-03-01",
+          "zero_rate": "0.065"
+        },
+        {
+          "maturity_date": "2029-03-01",
+          "zero_rate": "0.07"
+        },
+        {
+          "maturity_date": "2032-03-01",
+          "zero_rate": "0.073"
+        }
+      ]
+    },
+    "credit_spread": "0.005"
+  },
+  "zero_coupon_yield": {
+    "bond": {
+      "bond_id": "SYN-ZERO-01",
+      "currency": "INR",
+      "kind": "zero_coupon",
+      "face_value": "10000",
+      "coupon_rate": "0",
+      "issue_date": "2026-01-01",
+      "maturity_date": "2031-01-01",
+      "frequency": "none",
+      "day_count": "ACT/365F"
+    },
+    "valuation_date": "2026-03-01",
+    "settlement_date": "2026-03-03",
+    "yield_rate": "0.07"
+  },
+  "irregular_coupon": {
+    "bond": {
+      "bond_id": "SYN-STUB-01",
+      "currency": "INR",
+      "kind": "fixed_rate",
+      "face_value": "1000000",
+      "coupon_rate": "0.0725",
+      "issue_date": "2026-02-15",
+      "maturity_date": "2030-10-31",
+      "frequency": "semiannual",
+      "day_count": "ACT/ACT ICMA",
+      "business_day": "modified_following",
+      "first_coupon_date": "2026-04-30",
+      "penultimate_coupon_date": "2030-04-30",
+      "end_of_month": true
+    },
+    "valuation_date": "2026-03-01",
+    "settlement_date": "2026-03-03",
+    "yield_rate": "0.071"
+  }
+}
