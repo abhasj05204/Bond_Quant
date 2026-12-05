@@ -4,7 +4,7 @@
 
 The initial domain is a fixed-rate bullet bond or a zero-coupon bullet bond. Rates are annual decimal fractions: 8% is 0.08, not 8. Face value, accrued interest and quoted amounts are absolute amounts in the bond currency. A redemption factor of 1 means repayment of 100% of face value. A positive fixed coupon and a nonzero frequency are required; a zero-coupon bond uses zero rate and frequency none. There is no embedded option, amortizing principal or floating reset in this version.
 
-BondTerms records contractual issue and maturity dates, currency, coupon and redemption terms, frequency, day-count convention, business-day rule, holiday calendar ID, EOM rule and optional first/penultimate coupon dates. The latter are unadjusted contractual dates; their feasibility and the resulting schedule will be checked in the schedule engine. An identifier's syntax is validated, but currency membership is not verified against an external currency list. The calendar registry resolves holiday calendar identifiers; schedule generation will use it rather than structural term-sheet validation. No currency conversion is performed.
+BondTerms records contractual issue and maturity dates, currency, coupon and redemption terms, frequency, day-count convention, business-day rule, holiday calendar ID, EOM rule and optional first/penultimate coupon dates. The latter are unadjusted contractual dates; their feasibility and the resulting schedule are checked in the schedule engine. An identifier's syntax is validated, but currency membership is not verified against an external currency list. The calendar registry resolves holiday calendar identifiers; schedule generation uses it rather than structural term-sheet validation. No currency conversion is performed.
 
 ## Valuation input
 
@@ -25,6 +25,6 @@ Models are frozen and validate on construction, including direct Python calls. U
 
 ## Try it
 
-Run `make validate` from the repository root. The three sample files describe a regular fixed-rate bond with a flat yield, a zero-coupon bond with a synthetic curve, and an irregular fixed-rate term sheet. They are illustrative, not live financial data. The command returns a deterministic validation summary only. Date conventions are implemented separately; cash-flow schedules, accrued interest, discount factors and valuation remain for later phases.
+Run `make validate` from the repository root. The three sample files describe a regular fixed-rate bond with a flat yield, a zero-coupon bond with a synthetic curve, and an irregular fixed-rate term sheet. They are illustrative, not live financial data. The command returns a deterministic validation summary only. Date conventions, contractual schedules, cash flows and accrued interest are implemented. Use `make cashflows` to inspect payment amounts. Discount factors and valuation remain for later phases.
 
 Tests cover accepted and rejected terms, exact fractional tokens, repeated and parallel decimal operations, independent caller/default contexts, output serialization and hostile JSON inputs.

@@ -20,3 +20,10 @@
 - Review identified a weakness in the initial AI-generated reference-period validator: checking each adjacent pair independently allows a grid such as Jan 31, Feb 29, Mar 29 to pass, even though no single nominal coupon roll day generates all three dates. Replaced pairwise day checks with intersection of possible nominal roll days over the full grid, and added a regression test for February drift.
 - Review also found that modified date adjustment at the maximum/minimum representable date could raise before trying the reverse direction. The bounded in-month search now returns to the fallback path on overflow, with tests for both limits.
 - QuantLib is an independent test-only reference, not the pricing implementation. The comparison uses double-precision tolerance, and does not prove exact 34-digit parity.
+
+## Phase 4
+
+- ChatGPT (GPT-6.2) assisted with schedule construction, cash flows, CLI, regression and reference tests.
+- Review identified a valid explicit-stub schedule that the initial implementation rejected: Jan 31 and Feb 29 on a monthly grid with EOM disabled. The last explicit coupon is clipped, so anchoring exclusively to Feb 29 loses the nominal day 31. The generator now tries the explicit first coupon as a fallback and requires the last coupon to lie on that same grid. Regression coverage verifies the following notional date is Mar 31.
+- Calendar file ingestion initially used an unrestricted JSON reader separate from the existing request parser. Reused the bounded reader and tested duplicate key rejection rather than introducing a second validation policy.
+- Reference comparisons cover ordinary fixed-rate and zero-coupon bonds and explicit stubs. The non-ex-coupon entitlement policy is intentionally explicit; reference parity is not claimed for every delayed or early coupon settlement case.

@@ -9,16 +9,16 @@ Target Commit Hash: [pending submission freeze; exact SHA also provided separate
 Build a deterministic, high-throughput bond valuation engine handling market data, term-sheet conventions, day counts, cash-flow schedules and demand elasticity.
 
 ## 2. Solution Approach with usecase
-Planned: validate inputs, generate contractual cash flows, discount against an explicit market snapshot, calculate valuation and demand analytics, and report results.
+The CLI validates inputs and generates contractual cash flows, including accrued interest and redemption. Next, discount against an explicit market snapshot or yield, calculate valuation and demand analytics, and report results.
 
 ## 3. User Interface Design
 Planned financial analytics dashboard and independent CLI.
 
 ## 4. System Architecture & Technical Approach
-The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; day-count fractions use exact rational intermediates before decimal conversion, while explicit holiday calendars govern business-day adjustment. The pricing formula and curve interpolation are pending. REST and Next.js integration will reuse this core.
+The independent Python core now models immutable term sheets, market snapshots and valuation requests. Decimal arithmetic uses a scoped 34-digit context; day-count fractions use exact rational intermediates before decimal conversion, while explicit holiday calendars govern business-day adjustment. Anchored coupon schedules construct notional reference periods for ICMA; adjusted payment dates remain distinct from accrual dates. The pricing formula and curve interpolation are pending. REST and Next.js integration will reuse this core.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Financial invariants such as principal conservation, monotonicity and batch parity remain pending.
+Implemented structural validation, exact decimal parsing, scoped precision, deterministic request summaries, and invalid input tests. Cash-flow tests check principal conservation, contiguous periods, deterministic schedules and settlement filtering. Price monotonicity and batch parity remain pending.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Pending actual measurements.
