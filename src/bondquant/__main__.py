@@ -90,7 +90,7 @@ def main() -> int:
             result = smoke(args.input)
         elif args.command == "batch":
             calendars = [HolidayCalendar.from_mapping(load_json(path)) for path in args.calendar]
-            result = price_batch(load_json(args.input), workers=args.workers,
+            result = price_batch(load_json(args.input, max_bytes=128 * 1024 * 1024), workers=args.workers,
                                  calendars=calendars, include_cashflows=args.include_cashflows)
         elif args.command == "demand":
             data = DemandDataset.from_mapping(load_json(args.input))
