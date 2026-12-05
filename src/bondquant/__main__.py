@@ -4,6 +4,11 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.elasticity.data import DemandDataset
+from bondquant.elasticity.model import fit_demand
+from bondquant.elasticity.arc import arc_elasticity
+from bondquant.elasticity.scenarios import price_scenarios, bond_price_scenarios, DEFAULT_CHANGES
+from bondquant.precision import decimal_value
 from bondquant.risk.numerical import analyze_risk
 from bondquant.risk.scenarios import scenarios, DEFAULT_SHOCKS
 from bondquant.domain.market import MarketSnapshot
@@ -66,10 +71,33 @@ def main() -> int:
     curve.add_argument("--input", type=Path, required=True)
     curve.add_argument("--date", action="append", default=[])
     curve.add_argument("--spread", default="0")
+    demand = commands.add_parser("demand", help="estimate price elasticity and simulate demand")
+    demand.add_argument("--input", type=Path, required=True)
+    demand.add_argument("--price")
+    demand.add_argument("--bond-request", type=Path)
+    demand.add_argument("--change-pct", action="append")
+    demand.add_argument("--extrapolate", action="store_true")
+    demand.add_argument("--calendar", type=Path, action="append", default=[])
     args = parser.parse_args()
     try:
         if args.command == "smoke":
             result = smoke(args.input)
+        elif args.command == "demand":
+            data = DemandDataset.from_mapping(load_json(args.input))
+            model = fit_demand(data)
+            if args.price is not None and args.bond_request is not None:
+                raise InputError("price", "provide price or bond request, not both")
+            changes = args.change_pct or DEFAULT_CHANGES
+            if args.bond_request is not None:
+                registry = CalendarRegistry([HolidayCalendar.from_mapping(load_json(path)) for path in args.calendar])
+                result = bond_price_scenarios(model, price_bond(load_request(args.bond_request), registry),
+                                              changes, extrapolate=args.extrapolate)
+            else:
+                price = decimal_value(args.price, "price") if args.price is not None else data.observations[-1].price
+                result = price_scenarios(model, price, changes, extrapolate=args.extrapolate)
+            a, b = data.observations[0], data.observations[-1]
+            result["endpoint_arc_elasticity"] = (decimal_text(arc_elasticity(a.price, a.quantity, b.price, b.quantity))
+                                                  if a.price != b.price else None)
         elif args.command == "curve":
             snapshot = MarketSnapshot.from_mapping(load_json(args.input))
             curve = ZeroCurve(snapshot, snapshot.extrapolation, args.spread)

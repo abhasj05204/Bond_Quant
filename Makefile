@@ -1,8 +1,8 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: run validate cashflows price curve risk test docker
-run: price
+.PHONY: run validate cashflows price curve risk demand test docker
+run: price demand
 
 validate:
 	$(PYTHON) -m bondquant validate --input data/samples/fixed_rate.json
@@ -28,6 +28,9 @@ risk:
 	$(PYTHON) -m bondquant risk --input data/samples/fixed_rate.json
 	$(PYTHON) -m bondquant risk --input data/samples/fixed_rate_curve.json
 	$(PYTHON) -m bondquant scenarios --input data/samples/fixed_rate.json
+
+demand:
+	$(PYTHON) -m bondquant demand --input data/samples/demand.json --bond-request data/samples/fixed_rate.json
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
