@@ -57,3 +57,16 @@ class PricingTests(unittest.TestCase):
         with self.assertRaises(InputError) as error:
             price_bond(PricingRequest.from_mapping(REQUEST | {"market": MARKET}))
         self.assertEqual(error.exception.code, "unsupported_mode")
+
+    def test_adjusted_icma_partial_period(self):
+        from datetime import date
+        from bondquant.conventions import year_fraction
+        from bondquant.cashflows import generate_cashflows
+        from bondquant.pricing.timing import timed_flows
+        bond = make_bond(issue_date="2024-02-29", maturity_date="2025-02-28",
+                         day_count="ACT/ACT ICMA", business_day="preceding", end_of_month=True)
+        schedule = generate_cashflows(bond)
+        settlement = date(2024, 8, 29)
+        timed = timed_flows(schedule, settlement)[0]
+        self.assertEqual(timed.time, year_fraction(settlement, date(2024, 8, 30),
+                                                 bond.day_count, schedule.periods[0].reference))

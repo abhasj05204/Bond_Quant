@@ -5,6 +5,7 @@ from decimal import Decimal
 from bondquant.cashflows.engine import CashFlow, CashFlowSchedule
 from bondquant.conventions import year_fraction
 from bondquant.domain.conventions import DayCount
+from bondquant.domain.errors import InputError
 from bondquant.precision import working_context
 
 
@@ -37,8 +38,12 @@ def timed_flows(schedule: CashFlowSchedule, settlement: date) -> tuple[TimedFlow
                 time = elapsed + year_fraction(period.end, flow.payment_date, DayCount.ACT_365F)
             else:
                 time = elapsed - year_fraction(flow.payment_date, period.end, DayCount.ACT_365F)
-                # Extremely short remaining periods can be smaller than the lag.
+                # If payment falls inside the active accrual interval, use the
+                # same reference grid for the actual partial-period horizon.
+                if period.start <= settlement < flow.payment_date <= period.end:
+                    time = year_fraction(settlement, flow.payment_date, rule, period.reference)
                 if time <= 0:
-                    time = year_fraction(settlement, flow.payment_date, DayCount.ACT_365F)
+                    raise InputError("payment_date", "adjusted ICMA payment horizon is nonpositive",
+                                     "unsupported_timing")
             result.append(TimedFlow(flow, time))
     return tuple(result)

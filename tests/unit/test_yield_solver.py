@@ -38,3 +38,12 @@ class YieldSolverTests(unittest.TestCase):
         price = price_bond(req).amounts
         result = solve_yield(req, price.clean_price)
         self.assertAlmostEqual(result.yield_rate, D(10), delta=D("1e-24"))
+
+    def test_roundtrip_large_notional(self):
+        req = request("0.04", face_value="1e24", redemption_factor="100")
+        price = price_bond(req).amounts.dirty_price
+        result = solve_yield(req, price, clean=False)
+        self.assertAlmostEqual(result.yield_rate, D("0.04"), delta=D("1e-24"))
+        from bondquant.precision import decimal_text
+        result = solve_yield(req, decimal_text(price), clean=False)
+        self.assertAlmostEqual(result.yield_rate, D("0.04"), delta=D("1e-24"))
