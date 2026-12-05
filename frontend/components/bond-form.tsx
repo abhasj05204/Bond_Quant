@@ -42,7 +42,7 @@ export function BondForm({ value, onChange, onSubmit, busy }: {
   function setMode(mode: string) {
     const { market, credit_spread, yield_rate, yield_frequency, ...rest } = value;
     onChange(mode === 'curve'
-      ? { ...rest, market: { ...presets.fixed_rate_curve.market, currency: bond.currency }, credit_spread: '0' }
+      ? { ...rest, market: { ...presets.fixed_rate_curve.market, currency: presets.fixed_rate_curve.market.currency }, credit_spread: '0' }
       : { ...rest, yield_rate: '0.10' });
   }
   return <form className="panel form-panel" onSubmit={onSubmit}>
@@ -81,7 +81,7 @@ export function BondForm({ value, onChange, onSubmit, busy }: {
     </div>
     {value.market && <div className="market-note"><strong>{value.market.snapshot_id}</strong><p>Synthetic curve · {value.market.currency} · {value.market.as_of_date}</p>
       <div className="curve-points">{value.market.points.map(point => <span key={point.maturity_date}>{point.maturity_date} <b>{point.zero_rate}</b></span>)}</div>
-      <p className="small">This preset curve is fixed; custom curve editing belongs to the analytics workspace.</p>
+      <p className="small">This fixed INR curve requires an INR bond and a valuation date on or after the snapshot. Custom curves belong to the analytics workspace.</p>
     </div>}
     </fieldset>
     <button className="primary" type="submit" disabled={busy}>{busy ? 'Calculating valuation…' : 'Calculate bond price'} <span aria-hidden="true">→</span></button>
