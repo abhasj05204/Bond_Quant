@@ -22,6 +22,9 @@ jobs:
             python -m bondquant price --input data/samples/$file.json
           done
           python -m bondquant curve --input data/market/synthetic_inr.json
+          python -m bondquant risk --input data/samples/fixed_rate.json
+          python -m bondquant risk --input data/samples/fixed_rate_curve.json
+          python -m bondquant scenarios --input data/samples/fixed_rate.json
   container:
     runs-on: ubuntu-latest
     steps:
@@ -31,3 +34,4 @@ jobs:
       - run: docker run --rm bondquant:local cashflows --input data/samples/fixed_rate.json
       - run: docker run --rm bondquant:local price --input data/samples/fixed_rate.json
       - run: docker run --rm bondquant:local price --input data/samples/fixed_rate_curve.json
+      - run: docker run --rm bondquant:local risk --input data/samples/fixed_rate.json

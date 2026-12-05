@@ -4,6 +4,8 @@ from datetime import date
 from pathlib import Path
 
 from bondquant import __version__
+from bondquant.risk.numerical import analyze_risk
+from bondquant.risk.scenarios import scenarios, DEFAULT_SHOCKS
 from bondquant.domain.market import MarketSnapshot
 from bondquant.market import ZeroCurve
 from bondquant.precision import decimal_text
@@ -49,7 +51,13 @@ def main() -> int:
     cashflows.add_argument("--calendar", type=Path, action="append", default=[])
     pricing = commands.add_parser("price", help="price a bond using a yield or market curve")
     solver = commands.add_parser("yield", help="solve yield from a target price")
-    for command in (pricing, solver):
+    risk = commands.add_parser("risk", help="calculate bond sensitivities")
+    stress = commands.add_parser("scenarios", help="reprice under rate shocks")
+    risk.add_argument("--bump-bps", default="1")
+    stress.add_argument("--shock-bps", action="append")
+    for command in (risk, stress):
+        command.add_argument("--axis", choices=("rate", "spread"), default="rate")
+    for command in (pricing, solver, risk, stress):
         command.add_argument("--input", type=Path, required=True)
         command.add_argument("--calendar", type=Path, action="append", default=[])
     solver.add_argument("--target-price", required=True)
@@ -80,6 +88,10 @@ def main() -> int:
             registry = CalendarRegistry(calendars)
             if args.command == "price":
                 result = price_bond(request, registry).as_dict()
+            elif args.command == "risk":
+                result = analyze_risk(request, args.bump_bps, axis=args.axis, calendars=registry)
+            elif args.command == "scenarios":
+                result = scenarios(request, args.shock_bps or DEFAULT_SHOCKS, axis=args.axis, calendars=registry)
             elif args.command == "yield":
                 result = solve_yield(request, args.target_price, clean=not args.dirty, calendars=registry).as_dict()
             else:
