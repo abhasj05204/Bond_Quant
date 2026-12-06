@@ -61,3 +61,7 @@ ChatGPT generated a Docker smoke check that retried connection refusals but not 
 ## Phase 11 — Browser runner compatibility
 
 The generated browser workflow used ubuntu-latest with Playwright 1.51.1. Run 47562657033 passed the production build and typecheck but failed before browser execution because the runner resolved to unsupported Ubuntu 26.04. Pinning Ubuntu 24.04 preserves the browser test rather than skipping it. The same run reported npm audit warnings (including a critical advisory); dependency remediation and a fresh audit are required before public deployment.
+
+## Phase 13 — Strict browser JSON and dependency remediation
+
+The generated Phase 12 JSON editor used JSON.parse after checking numeric tokens. Duplicate keys were silently collapsed before reaching the strict Python parser. Phase 13 added duplicate-key detection (including escaped keys), depth and size limits and browser regression coverage. The dependency audit run 47620799615 found three npm package findings and 18 Python advisory entries. Isolated resolution run 47621166736 produced an audited npm lockfile and compatible Python pins, with no known vulnerabilities reported in that environment. The committed versions require a full regression run; audits are not a guarantee of application security.
