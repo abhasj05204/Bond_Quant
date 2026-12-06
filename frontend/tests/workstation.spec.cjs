@@ -23,7 +23,7 @@ test('pricing workstation uses the real API and invalidates obsolete results', a
   await expect(page.getByText('1 remaining payments')).toBeVisible();
   await page.getByLabel('Face value').fill('-1');
   await page.getByRole('button', { name: 'Calculate bond price' }).click();
-  await expect(page.getByRole('alert')).toContainText('face_value');
+  await expect(page.getByRole('alert').filter({ hasText: 'Valuation failed' })).toContainText('face_value');
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
