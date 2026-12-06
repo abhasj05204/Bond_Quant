@@ -65,7 +65,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. API documentation: http://localhost:8000/docs. Windows users can activate with `.venv\\Scripts\\Activate.ps1`, set `$env:PYTHONPATH = "src"`, and run `python -m uvicorn bondquant.api:app --host 127.0.0.1 --port 8000`. See [frontend guide](frontend/README.md) and [API contract](docs/API.md). For local evaluation only; public hosting is not required by the challenge. The unauthenticated API is not intended for public exposure without ingress controls.
+Open http://localhost:3000. API documentation: http://localhost:8000/docs. Windows users can activate with `.venv\Scripts\Activate.ps1`, set `$env:PYTHONPATH = "src"`, and run `python -m uvicorn bondquant.api:app --host 127.0.0.1 --port 8000`. See [frontend guide](frontend/README.md) and [API contract](docs/API.md). For local evaluation only; public hosting is not required by the challenge. The unauthenticated API is not intended for public exposure without ingress controls.
 
 ## Verification and performance
 
