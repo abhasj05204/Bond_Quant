@@ -1,7 +1,7 @@
 # Problem 1 – High-Precision Bond Pricing Engine
 
-Candidate Name: [to be provided]
-Institution & Roll Identifier: [to be provided]
+Candidate Name: Harshita Jaiswal
+Institution & Roll Identifier: Vellore Institute of Technology Bhopal | 23bce11331
 GitHub Repository Link: https://github.com/abhasj05204/Bond_Quant
 Target Commit Hash: [pending submission freeze; exact SHA also provided separately to coordinator]
 
