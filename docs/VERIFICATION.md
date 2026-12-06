@@ -18,4 +18,10 @@ Fixed-seed yield round trips, monotonicity, clean/dirty reconciliation, thread-l
 
 ## Remaining operational constraints
 
-Dependency scanning is not a penetration test. The API has no authentication or distributed rate limiting; public deployment requires ingress controls and explicit CORS configuration. Market and demand samples are synthetic. Benchmark throughput and memory are measured separately in Phase 14.
+Dependency scanning is not a penetration test. The API has no authentication or distributed rate limiting; public deployment requires ingress controls and explicit CORS configuration. Market and demand samples are synthetic. Benchmark throughput and memory are archived in [benchmarks](../benchmarks/README.md). Security scanning covers the npm lock and API runtime requirements, not the operating system image or every optional test dependency.
+
+## Submission execution gate
+
+The documented `make run` requires only Python 3.12.12 and Make. The [evaluation workflow](../.github/workflows/evaluation.yml) starts timing before checkout and Python setup, then applies the remaining 180-second budget to the sample. Run 47626186759 recorded 10.479s total. Runner provisioning is excluded. The workflow reruns on each submission commit.
+
+The local dashboard is optional for automated core evaluation. Its production build and live API browser integration are covered by the frontend workflow. No public deployment is required or claimed.

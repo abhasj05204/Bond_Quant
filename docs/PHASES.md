@@ -14,6 +14,6 @@
 12. Advanced dashboard analytics
 13. Reference, invariant and adversarial verification
 14. Empirical benchmarking and optimization
-15. Deployment, documentation and submission freeze
+15. Final verification, documentation and submission freeze (public hosting is optional and excluded from this competition submission)
 
 Tests accompany each module. Prioritize required financial capabilities over UI polish. The final sample run must be reproducible and complete within three minutes. The submission report must stay within 800 words. Freeze the submitted branch before the coordinator's Sunday 5 PM IST cutoff.

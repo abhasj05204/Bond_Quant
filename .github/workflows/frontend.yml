@@ -21,7 +21,7 @@ jobs:
           npm run typecheck
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.12'
+          python-version: '3.12.12'
       - name: Install browser test tools
         working-directory: frontend
         run: |
@@ -29,6 +29,7 @@ jobs:
       - name: Test live pricing workstation
         run: |
           pip install -r requirements-api.txt
+          python -m pip check
           PYTHONPATH=src python -m uvicorn bondquant.api:app --port 8000 > /tmp/bondquant-api.log 2>&1 &
           API_PID=$!
           (cd frontend && npm run start) > /tmp/bondquant-web.log 2>&1 &
