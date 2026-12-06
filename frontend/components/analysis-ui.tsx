@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { post } from '../lib/api';
 import { amount, previewAmount } from '../lib/pricing';
 
@@ -66,11 +66,6 @@ export function readJson(text: string): unknown {
   return JSON.parse(text);
 }
 
-export function submitJson(event: FormEvent, action: () => void, onError: (message: string) => void) {
-  event.preventDefault();
-  try { action(); } catch (err) { onError(err instanceof Error ? err.message : 'Invalid input'); }
-}
-
 export function Metrics({ items }: { items: [string, string | number | null | undefined, string?][] }) {
   return <div className="metrics analytics-metrics">{items.map(([label, value, unit]) =>
     <div key={label} className="metric"><span>{label}</span><strong title={String(value ?? 'Unavailable')}>
@@ -102,9 +97,11 @@ export function Plot({ title, points, unit, mode = 'line', numericX = false }: {
   if (!data.length) return <p className="muted">No plottable values. Exact results remain in the table.</p>;
   const scale = Math.max(...data.map(p => Math.abs(p.n))) || 1;
   const values = data.map(p => p.n / scale);
-  const min = Math.min(...values, ...(mode === 'bar' ? [0] : []));
-  const max = Math.max(...values, ...(mode === 'bar' ? [0] : []));
-  const span = max - min || 1;
+  const low = Math.min(...values, ...(mode === 'bar' ? [0] : []));
+  const high = Math.max(...values, ...(mode === 'bar' ? [0] : []));
+  const min = low === high ? low - 0.1 : low;
+  const max = low === high ? high + 0.1 : high;
+  const span = max - min;
   const xs = data.map((p, i) => numericX && Number.isFinite(p.x) ? p.x! : i);
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
   const x = (i: number) => 64 + (xmax === xmin ? .5 : (xs[i] - xmin) / (xmax - xmin)) * 590;
