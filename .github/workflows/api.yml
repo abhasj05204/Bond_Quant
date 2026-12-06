@@ -9,6 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: pip install -r requirements-api-test.txt
+      - run: python -m pip check
       - run: python -m unittest tests.unit.test_api -v
         env:
           PYTHONPATH: src
