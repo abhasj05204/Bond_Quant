@@ -34,7 +34,7 @@ class PricingResult:
     amounts: PriceAmounts
     discounted_flows: tuple[DiscountedFlow, ...]
 
-    def as_dict(self) -> dict:
+    def as_dict(self, *, include_cashflows: bool = True) -> dict:
         with working_context():
             face = self.request.bond.face_value
             market = self.request.market
@@ -43,14 +43,16 @@ class PricingResult:
                                             "market_source": market.source, "market_as_of_date": market.as_of_date.isoformat(),
                                             "credit_spread": decimal_text(self.request.credit_spread),
                                             "extrapolation": market.extrapolation})
-            return {"bond_id": self.request.bond.bond_id,
+            result = {"bond_id": self.request.bond.bond_id,
                     "currency": self.request.bond.currency,
                     "settlement_date": self.request.settlement_date.isoformat(),
                     **mode,
                     **self.amounts.as_dict(),
                     "clean_per_100": decimal_text(self.amounts.clean_price / face * 100),
-                    "dirty_per_100": decimal_text(self.amounts.dirty_price / face * 100),
-                    "cashflows": [flow.as_dict() for flow in self.discounted_flows]}
+                    "dirty_per_100": decimal_text(self.amounts.dirty_price / face * 100)}
+            if include_cashflows:
+                result["cashflows"] = [flow.as_dict() for flow in self.discounted_flows]
+            return result
 
 
 def present_value(flows: tuple[TimedFlow, ...], rate: Decimal,
@@ -90,12 +92,13 @@ def curve_present_value(flows: tuple[CashFlow, ...], curve: ZeroCurve,
     with working_context():
         try:
             denominator = curve.discount(settlement)
+            settlement_time = curve.time(settlement)
             for flow in flows:
                 factor = curve.discount(flow.payment_date) / denominator
                 value = flow.total * factor
                 if factor <= 0 or (flow.total > 0 and value <= 0):
                     raise InputError("price", "normalized present value underflowed", "numerical_range")
-                time = curve.time(flow.payment_date) - curve.time(settlement)
+                time = curve.time(flow.payment_date) - settlement_time
                 rows.append(DiscountedFlow(flow, time, factor, value))
             total = sum((row.present_value for row in rows), Decimal(0))
         except DecimalException:
