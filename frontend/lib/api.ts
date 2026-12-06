@@ -1,3 +1,7 @@
+export const publicDemo = process.env.NEXT_PUBLIC_DEMO === '1';
+export const batchLimit = publicDemo ? 100 : 1000;
+export const requestTimeout = publicDemo ? 120000 : 60000;
+
 const base = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 export async function post<T>(path: string, payload: unknown, signal?: AbortSignal): Promise<T> {
@@ -15,5 +19,7 @@ export async function post<T>(path: string, payload: unknown, signal?: AbortSign
 
 export async function health(signal?: AbortSignal): Promise<boolean> {
   const response = await fetch(base + '/health', { signal, cache: 'no-store' });
-  return response.ok;
+  if (!response.ok) return false;
+  const body = await response.json().catch(() => null);
+  return body?.status === 'ok';
 }
