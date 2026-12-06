@@ -19,6 +19,13 @@ def _unique_keys(pairs):
     return result
 
 
+def _parse_integer(value: str) -> int:
+    # Bound conversion even when the host disables Python's integer digit limit.
+    if len(value.lstrip('-')) > 1000:
+        raise InputError("request", "JSON integer exceeds supported length", "invalid_json")
+    return int(value)
+
+
 def _reject_constant(value):
     raise InputError("request", f"nonfinite JSON value: {value}")
 
@@ -59,7 +66,7 @@ def decode_json(raw: bytes, *, max_bytes: int = MAX_REQUEST_BYTES) -> object:
     try:
         text = raw.decode("utf-8")
         _check_depth(text)
-        data = json.loads(text, parse_float=Decimal,
+        data = json.loads(text, parse_float=Decimal, parse_int=_parse_integer,
                           parse_constant=_reject_constant, object_pairs_hook=_unique_keys)
     except InputError:
         raise
