@@ -1,0 +1,58 @@
+{
+  "bond_id": "SYN-FIXED-01",
+  "currency": "INR",
+  "source": "synthetic",
+  "price_basis": "clean_per_100",
+  "observations": [
+    {
+      "date": "2026-02-01",
+      "price": "75",
+      "quantity": "1520"
+    },
+    {
+      "date": "2026-02-02",
+      "price": "80",
+      "quantity": "1370"
+    },
+    {
+      "date": "2026-02-03",
+      "price": "85",
+      "quantity": "1260"
+    },
+    {
+      "date": "2026-02-04",
+      "price": "90",
+      "quantity": "1150"
+    },
+    {
+      "date": "2026-02-05",
+      "price": "95",
+      "quantity": "1080"
+    },
+    {
+      "date": "2026-02-06",
+      "price": "100",
+      "quantity": "1000"
+    },
+    {
+      "date": "2026-02-07",
+      "price": "105",
+      "quantity": "930"
+    },
+    {
+      "date": "2026-02-08",
+      "price": "110",
+      "quantity": "880"
+    },
+    {
+      "date": "2026-02-09",
+      "price": "115",
+      "quantity": "810"
+    },
+    {
+      "date": "2026-02-10",
+      "price": "120",
+      "quantity": "760"
+    }
+  ]
+}
