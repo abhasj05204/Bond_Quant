@@ -2,58 +2,93 @@
 
 Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Engine.
 
-BondQuant is a fixed-income valuation engine with a REST API and pricing workstation. The financial core is independent of the web application.
+BondQuant values fixed-rate and zero-coupon bonds, including supported irregular coupon schedules. The deterministic Python engine supports yield and curve pricing, implied yield, risk, demand elasticity and ordered portfolio valuation. FastAPI and the Next.js dashboard reuse the same engine.
 
-## Run the engine
+## Evaluation: one command
 
-Requires Python 3.12 (CI pins 3.12.12) and Make. The core sample needs no third-party packages.
+From a clean checkout, with Python 3.12.12 and Make installed:
 
 ```sh
 make run
-make validate
-make cashflows
-make price
-make curve
-make risk
-make demand
-make test
 ```
+
+No external packages, API keys, database, network market feed or web server are required for the core sample. This executes five synthetic flat-yield/curve valuations and bond-linked demand estimation. The evaluation workflow enforces 180 seconds including checkout and Python setup. [Measured clean-checkout run](https://github.com/abhasj05204/Bond_Quant/actions/runs/47626186759): 10.479 seconds (9.858 setup, 0.621 sample). Runner provisioning and optional web setup are excluded.
+
+Other examples: `make validate`, `make cashflows`, `make risk`, and `make batch` for portfolios.
 
 On Windows without Make:
 
 ```powershell
 $env:PYTHONPATH = "src"
 python -m bondquant price --input data/samples/fixed_rate.json
-python -m unittest discover -s tests -v
+python -m bondquant demand --input data/samples/demand.json --bond-request data/samples/fixed_rate.json
 ```
 
-`make run` now executes five synthetic flat-yield and curve valuations plus bond-linked demand estimation. The evaluation workflow enforces a 180-second budget including clean repository checkout, Python setup and sample execution. On GitHub Actions run 47624946054 (revision a73421b), the total was 8.536 seconds (8.071 setup, 0.465 sample). Runner provisioning and optional web deployment are outside this measurement. [Evaluation evidence](https://github.com/abhasj05204/Bond_Quant/actions/runs/47624946054). `make validate` and the `smoke` CLI remain available for input checks.
+Docker alternative: `docker build -t bondquant:local .` then `docker run --rm bondquant:local`. The image runs the fixed-rate sample by default.
 
-## Structure
+## Architecture
 
-- `src/bondquant`: independent financial core and entry points
-- `tests`: automated checks
-- `data/samples`: synthetic sample inputs
-- `frontend`: Next.js dashboard foundation
-- `benchmarks`: reproducible benchmark scripts, raw measurements and paired comparison
-- `docs`: architecture, development plan and AI audit
+```text
+CLI / FastAPI / Next.js dashboard (via HTTP)
+                  |
+             Pricing request
+                  |
+        Domain validation + Decimal context
+                  |
+      Conventions -> schedules -> cash flows
+                  |
+          Yield / zero-curve discounting
+                  |
+       Clean price, dirty price, accrued interest
+                  |
+        Yield solver / risk / demand / batch
+```
 
-The pricing flow is term validation → conventions → schedule → cash flows → discounting → valuation → analytics. CLI and API call the same core.
+The Python core is independent of HTTP and UI. Inputs are explicit dated snapshots; cash flows follow contractual accrual dates and adjusted payment dates. Pricing uses a scoped 34-digit Decimal context. JSON responses serialize financial numbers as decimal strings. Batch processing preserves input order and row errors, uses bounded process-pool submission and supports up to 100,000 rows through the CLI; the HTTP adapter caps batches at 1,000.
 
-## Development status
+## Optional local dashboard
 
-Phase 2 provides immutable financial input models, decimal policy, strict JSON ingestion and structural validation for fixed-rate and zero-coupon bonds. Phase 3 adds day-count fractions, business-day adjustments, bounded holiday calendars and anchored month arithmetic. Phase 4 generates coupon schedules, remaining cash flows, redemption and accrued interest. Phase 5 implements periodic flat-yield valuation, clean and dirty prices, individual discounted cash flows and bounded yield inversion. Phase 6 adds market snapshots, linear zero-rate interpolation, explicit extrapolation and settlement-normalized curve pricing. See [market curves](docs/MARKET_CURVES.md). See [pricing mathematics](docs/PRICING.md). See [cash-flow conventions](docs/CASHFLOWS.md). See [conventions](docs/CONVENTIONS.md). Use `make validate` to validate three synthetic financial requests. See [domain model](docs/DOMAIN_MODEL.md) for units, bounds and limitations. The frontend uses a committed npm lockfile and `npm ci`; production build and typecheck passed in GitHub Actions on Node 22.16.0. Python smoke tests and Docker execution passed in CI. See `docs/PHASES.md` for the remaining work.
+From the repository root:
 
-Phase 7 adds analytical yield duration and convexity, numerical effective sensitivities for yield and curve pricing, and rate/spread shock scenarios. See [risk analytics](docs/RISK.md).
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-api.txt
+make api
+```
 
-Phase 8 implements midpoint arc elasticity, Decimal log-log OLS, model diagnostics and bond-linked price scenarios. See [demand elasticity](docs/DEMAND.md).
+In a second terminal, with Node 22.16.0:
 
-Phase 9 adds ordered batch valuation with sequential and process-based execution, per-row financial errors and compact results. Run `make batch`; see [batch pricing](docs/BATCH.md) for the contract and limits.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-Phase 10 exposes the core through FastAPI. Install `requirements-api.txt`, run `make api`, and open http://localhost:8000/docs. See [HTTP API](docs/API.md) for request contracts, limits and Docker execution.
+Open http://localhost:3000. API documentation: http://localhost:8000/docs. Windows users can activate with `.venv\\Scripts\\Activate.ps1`, set `$env:PYTHONPATH = "src"`, and run `python -m uvicorn bondquant.api:app --host 127.0.0.1 --port 8000`. See [frontend guide](frontend/README.md) and [API contract](docs/API.md). For local evaluation only; public hosting is not required by the challenge. The unauthenticated API is not intended for public exposure without ingress controls.
 
-Phase 11 connects the Next.js pricing workstation to the API. See [frontend setup](frontend/README.md) for local execution, synthetic presets, valuation output and exports.
+## Verification and performance
 
-Phase 12 adds seven analytics destinations alongside the overview: pricing, cash flows, yield curve, risk, scenarios, demand and batch. All financial results are computed by the API; charts are approximate visualizations of exact returned decimal values. See [frontend guide](frontend/README.md).
+- `make test`: core/invariant checks; optional HTTP and QuantLib checks have separate pinned dependencies.
+- [Verification guide](docs/VERIFICATION.md): independent references, API, browser, security and reproduction.
+- [Benchmarks](benchmarks/README.md): 1k/10k/100k portfolios, three-repetition independent runs and same-runner comparison. At 100k/four workers, the paired case took 19.539s vs 23.110s baseline, with identical output hashes. The 100k paired case has one repetition per version; independent results provide repeated measurements.
+- [AI assistance audit](docs/AI_AUDIT_LOG.md): actual defects, diagnosis and fixes.
 
-Verification: see [test and security evidence](docs/VERIFICATION.md) for reproduction commands, adversarial scope and dependency audit history.
+## Repository map
+
+| Path | Responsibility |
+|---|---|
+| src/bondquant | Independent domain, conventions, schedules, pricing, analytics, CLI and HTTP adapters |
+| tests | Unit, invariant, adversarial and independent reference checks |
+| data | Explicit synthetic inputs and calendar examples |
+| frontend | Eight-page analytics dashboard and browser tests |
+| benchmarks | Runner, raw observations and comparison report |
+| docs | Engineering contracts and design decisions |
+
+Design references: [architecture](docs/ARCHITECTURE.md), [domain](docs/DOMAIN_MODEL.md), [conventions](docs/CONVENTIONS.md), [cash flows](docs/CASHFLOWS.md), [pricing](docs/PRICING.md), [curves](docs/MARKET_CURVES.md), [risk](docs/RISK.md), [demand](docs/DEMAND.md), [batch](docs/BATCH.md).
+
+## Scope
+
+Market and demand data are synthetic examples, not live feeds or evidence of predictive performance. The curve accepts zero-rate inputs; it does not bootstrap par instruments. Floating-rate, callable, puttable and inflation-linked instruments are outside the implemented scope. QuantLib comparisons are double-precision reference checks, not proof of 34-digit accuracy. The dashboard plots approximate numeric coordinates; tables and exports preserve exact strings. No mixed-currency portfolio total is calculated.
+
+See [SUBMISSION.md](SUBMISSION.md) for the competition write-up. The coordinator receives the exact frozen Git commit externally; a commit cannot contain its own final hash.
