@@ -1,0 +1,33 @@
+name: Submission sample evaluation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Start evaluation clock
+        run: echo "EVAL_START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Run documented sample with remaining time budget
+        run: |
+          python - <<'PY'
+          import json, os, platform, subprocess, sys, time
+          start = int(os.environ["EVAL_START_NS"])
+          elapsed = lambda: (time.time_ns() - start) / 1e9
+          setup = elapsed()
+          remaining = 180 - setup
+          if remaining <= 0:
+              raise SystemExit("Setup exhausted evaluation time budget")
+          t = time.perf_counter()
+          subprocess.run(["make", "run"], check=True, timeout=remaining)
+          runtime = time.perf_counter() - t
+          total = elapsed()
+          print("EVALUATION_RESULT " + json.dumps(dict(commit=os.environ["GITHUB_SHA"], python=sys.version, platform=platform.platform(), setup_seconds=setup, sample_seconds=runtime, total_seconds=total, limit_seconds=180, passed=total <= 180)))
+          if total > 180:
+              raise SystemExit("Evaluation exceeded 180 seconds")
+          PY
