@@ -1,0 +1,252 @@
+{
+  "run_id": 47623186146,
+  "environment": {
+    "python": "3.12.12 (main, Oct 10 2025, 01:01:16) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpus": 4,
+    "affinity_cpus": 4,
+    "cpu_quota": null,
+    "memory_limit": null,
+    "commit": "cd16af563a2f56dc17a2cd3a6f3b9f5cb331394a"
+  },
+  "results": [
+    {
+      "size": 1000,
+      "workers": 1,
+      "median_seconds": 0.7872135460000038,
+      "median_rows_per_second": 1270.303344094126,
+      "min_seconds": 0.7803906339999997,
+      "max_seconds": 0.8321202399999947,
+      "samples": [
+        {
+          "size": 1000,
+          "workers": 1,
+          "seconds": 0.8321202399999947,
+          "rows_per_second": 1201.7494010240712,
+          "parent_peak_mib": 25.5,
+          "largest_child_peak_mib": 0,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        },
+        {
+          "size": 1000,
+          "workers": 1,
+          "seconds": 0.7803906339999997,
+          "rows_per_second": 1281.4095357274628,
+          "parent_peak_mib": 25.7421875,
+          "largest_child_peak_mib": 0,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        },
+        {
+          "size": 1000,
+          "workers": 1,
+          "seconds": 0.7872135460000038,
+          "rows_per_second": 1270.303344094126,
+          "parent_peak_mib": 25.625,
+          "largest_child_peak_mib": 0,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "workers": 4,
+      "median_seconds": 0.577627893000006,
+      "median_rows_per_second": 1731.2183364385928,
+      "min_seconds": 0.5704151859999982,
+      "max_seconds": 0.5877079659999964,
+      "samples": [
+        {
+          "size": 1000,
+          "workers": 4,
+          "seconds": 0.5877079659999964,
+          "rows_per_second": 1701.525345668032,
+          "parent_peak_mib": 26.87890625,
+          "largest_child_peak_mib": 25.7421875,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        },
+        {
+          "size": 1000,
+          "workers": 4,
+          "seconds": 0.5704151859999982,
+          "rows_per_second": 1753.109006463238,
+          "parent_peak_mib": 26.11328125,
+          "largest_child_peak_mib": 24.73828125,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        },
+        {
+          "size": 1000,
+          "workers": 4,
+          "seconds": 0.577627893000006,
+          "rows_per_second": 1731.2183364385928,
+          "parent_peak_mib": 25.9921875,
+          "largest_child_peak_mib": 24.7421875,
+          "sha256": "a3242f36d354161e24934cd2595fb1c3fda9f915b62508636ce7550db50b3afd"
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "workers": 1,
+      "median_seconds": 7.801822953000006,
+      "median_rows_per_second": 1281.7517213915676,
+      "min_seconds": 7.7727627520000055,
+      "max_seconds": 7.8139913440000015,
+      "samples": [
+        {
+          "size": 10000,
+          "workers": 1,
+          "seconds": 7.7727627520000055,
+          "rows_per_second": 1286.5438350639101,
+          "parent_peak_mib": 44.3046875,
+          "largest_child_peak_mib": 0,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        },
+        {
+          "size": 10000,
+          "workers": 1,
+          "seconds": 7.8139913440000015,
+          "rows_per_second": 1279.7557048330407,
+          "parent_peak_mib": 44.4921875,
+          "largest_child_peak_mib": 0,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        },
+        {
+          "size": 10000,
+          "workers": 1,
+          "seconds": 7.801822953000006,
+          "rows_per_second": 1281.7517213915676,
+          "parent_peak_mib": 44.4921875,
+          "largest_child_peak_mib": 0,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "workers": 4,
+      "median_seconds": 4.012394524000001,
+      "median_rows_per_second": 2492.2773521360723,
+      "min_seconds": 4.002939901000005,
+      "max_seconds": 4.022937955999993,
+      "samples": [
+        {
+          "size": 10000,
+          "workers": 4,
+          "seconds": 4.022937955999993,
+          "rows_per_second": 2485.745519660711,
+          "parent_peak_mib": 45.9921875,
+          "largest_child_peak_mib": 34.1171875,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        },
+        {
+          "size": 10000,
+          "workers": 4,
+          "seconds": 4.002939901000005,
+          "rows_per_second": 2498.163911354708,
+          "parent_peak_mib": 45.9921875,
+          "largest_child_peak_mib": 34.1171875,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        },
+        {
+          "size": 10000,
+          "workers": 4,
+          "seconds": 4.012394524000001,
+          "rows_per_second": 2492.2773521360723,
+          "parent_peak_mib": 45.97265625,
+          "largest_child_peak_mib": 34.09765625,
+          "sha256": "fd58402f0dee80ef712c8ce16e25149aa9ba2ccc93b03bc48f077c4c88a8bdea"
+        }
+      ]
+    },
+    {
+      "size": 100000,
+      "workers": 1,
+      "median_seconds": 77.72509601899999,
+      "median_rows_per_second": 1286.5857377076109,
+      "min_seconds": 76.62889671299999,
+      "max_seconds": 77.789014238,
+      "samples": [
+        {
+          "size": 100000,
+          "workers": 1,
+          "seconds": 77.72509601899999,
+          "rows_per_second": 1286.5857377076109,
+          "parent_peak_mib": 231.61328125,
+          "largest_child_peak_mib": 0,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        },
+        {
+          "size": 100000,
+          "workers": 1,
+          "seconds": 77.789014238,
+          "rows_per_second": 1285.5285669779053,
+          "parent_peak_mib": 231.859375,
+          "largest_child_peak_mib": 0,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        },
+        {
+          "size": 100000,
+          "workers": 1,
+          "seconds": 76.62889671299999,
+          "rows_per_second": 1304.9907318192554,
+          "parent_peak_mib": 231.734375,
+          "largest_child_peak_mib": 0,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        }
+      ]
+    },
+    {
+      "size": 100000,
+      "workers": 4,
+      "median_seconds": 38.985991833000014,
+      "median_rows_per_second": 2565.0238790476064,
+      "min_seconds": 38.696685314000035,
+      "max_seconds": 39.31653766400001,
+      "samples": [
+        {
+          "size": 100000,
+          "workers": 4,
+          "seconds": 38.696685314000035,
+          "rows_per_second": 2584.200667022534,
+          "parent_peak_mib": 243.75,
+          "largest_child_peak_mib": 127.25,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        },
+        {
+          "size": 100000,
+          "workers": 4,
+          "seconds": 38.985991833000014,
+          "rows_per_second": 2565.0238790476064,
+          "parent_peak_mib": 243.79296875,
+          "largest_child_peak_mib": 127.29296875,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        },
+        {
+          "size": 100000,
+          "workers": 4,
+          "seconds": 39.31653766400001,
+          "rows_per_second": 2543.4589600590516,
+          "parent_peak_mib": 243.9921875,
+          "largest_child_peak_mib": 127.3671875,
+          "sha256": "9b4568842652a96b92c7944c5b88631c70bb1783d129803c0db702e192b9442a"
+        }
+      ]
+    }
+  ],
+  "profile": [
+    "         1755691 function calls (1755681 primitive calls) in 1.407 seconds",
+    "        1    0.002    0.002    1.449    1.449 batch.py:30(price_batch)",
+    "     1000    0.006    0.000    1.447    0.001 batch.py:15(_price_row)",
+    "     1000    0.006    0.000    1.197    0.001 engine.py:75(price_bond)",
+    "     8000    0.248    0.000    0.408    0.000 discounting.py:9(discount_factor)",
+    "      600    0.012    0.000    0.386    0.001 engine.py:58(present_value)",
+    "     1000    0.022    0.000    0.304    0.000 engine.py:90(generate_cashflows)",
+    "      400    0.010    0.000    0.278    0.001 engine.py:89(curve_present_value)",
+    "   107200    0.137    0.000    0.182    0.000 precision.py:17(working_context)",
+    "    12800    0.017    0.000    0.096    0.000 engine.py:24(total)",
+    "    24000    0.033    0.000    0.083    0.000 precision.py:47(working_decimal)",
+    "     1000    0.007    0.000    0.068    0.000 engine.py:37(as_dict)",
+    "     7400    0.022    0.000    0.047    0.000 precision.py:26(decimal_value)"
+  ]
+}
