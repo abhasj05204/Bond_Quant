@@ -101,3 +101,63 @@ class APITests(unittest.TestCase):
         finally:
             batch_slots.release()
         self.assertEqual(self.client.post("/v1/batch", json={"requests": [self.request]}).status_code, 200)
+
+
+    def test_public_demo_admission_and_refill(self):
+        from bondquant.demo_guard import DemoAdmission
+        now = [0.0]
+        gate = DemoAdmission(burst=2, refill_per_second=1, clock=lambda: now[0])
+        self.assertIsNone(gate.admit())
+        self.assertEqual(gate.admit(), 503)
+        gate.release()
+        self.assertIsNone(gate.admit())
+        gate.release()
+        self.assertEqual(gate.admit(), 429)
+        now[0] += 1
+        self.assertIsNone(gate.admit())
+        gate.release()
+
+    def test_public_demo_middleware_releases_slots_and_keeps_cors(self):
+        from fastapi import FastAPI
+        from fastapi.middleware.cors import CORSMiddleware
+        from fastapi.testclient import TestClient
+        from bondquant.demo_guard import DemoGuard
+
+        app = FastAPI()
+        @app.post("/v1/example")
+        def example():
+            return {"status": "ok"}
+        app.add_middleware(DemoGuard)
+        app.add_middleware(CORSMiddleware, allow_origins=["https://demo.example"],
+                           allow_methods=["POST"])
+        client = TestClient(app)
+        origin = {"Origin": "https://demo.example"}
+        for _ in range(24):
+            self.assertEqual(client.post("/v1/example", headers=origin).status_code, 200)
+        response = client.post("/v1/example", headers=origin)
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["access-control-allow-origin"], "https://demo.example")
+        self.assertEqual(response.json()["error"]["code"], "rate_limited")
+
+    def test_public_workload_bounds_and_local_parity(self):
+        from unittest.mock import patch
+        from bondquant.demo_guard import limit_demo_workload
+        from bondquant.domain.errors import InputError
+        from bondquant import api
+
+        limit_demo_workload({"requests": [self.request, {}]})
+        for body in ({"requests": [{}] * 101},
+                     {"market": {"points": [{}] * 101}},
+                     {"shocks": [0] * 22},
+                     {"dataset": {"observations": [{}] * 1001}},
+                     {"request": {"bond": {"issue_date": "2020-01-01",
+                                           "maturity_date": "2060-01-01"}}}):
+            with self.assertRaises(InputError):
+                limit_demo_workload(body)
+        baseline = self.client.post("/v1/price", json={"request": self.request})
+        with patch.object(api, "PUBLIC_DEMO", True), patch.object(api, "MAX_BATCH_WORKERS", 2):
+            self.assertEqual(self.client.post("/v1/price", json={"request": self.request}).json(),
+                             baseline.json())
+            self.assertEqual(self.client.post("/v1/batch", json={"requests": [self.request],
+                                                                  "workers": 3}).status_code, 422)
+            self.assertEqual(self.client.post("/v1/batch", json={"requests": [{}] * 101}).status_code, 422)
