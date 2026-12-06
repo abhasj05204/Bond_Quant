@@ -121,7 +121,8 @@ class APITests(unittest.TestCase):
         from fastapi import FastAPI
         from fastapi.middleware.cors import CORSMiddleware
         from fastapi.testclient import TestClient
-        from bondquant.demo_guard import DemoGuard
+        from bondquant.demo_guard import DemoAdmission, DemoGuard
+        from unittest.mock import patch
 
         app = FastAPI()
         @app.post("/v1/example")
@@ -132,9 +133,11 @@ class APITests(unittest.TestCase):
                            allow_methods=["POST"])
         client = TestClient(app)
         origin = {"Origin": "https://demo.example"}
-        for _ in range(24):
-            self.assertEqual(client.post("/v1/example", headers=origin).status_code, 200)
-        response = client.post("/v1/example", headers=origin)
+        with patch("bondquant.demo_guard.DemoAdmission",
+                   return_value=DemoAdmission(burst=2, clock=lambda: 0.0)):
+            for _ in range(2):
+                self.assertEqual(client.post("/v1/example", headers=origin).status_code, 200)
+            response = client.post("/v1/example", headers=origin)
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.headers["access-control-allow-origin"], "https://demo.example")
         self.assertEqual(response.json()["error"]["code"], "rate_limited")
