@@ -1,6 +1,4 @@
 import { Shell } from '../components/shell';
-import { Workstation } from '../components/workstation';
+import { Overview } from '../components/overview';
 
-export default function Home() {
-  return <Shell><Workstation /></Shell>;
-}
+export default function Home() { return <Shell><Overview /></Shell>; }

@@ -18,9 +18,9 @@ function Field({ label, value, onChange, type = 'text', options, required = true
   }</label>;
 }
 
-export function BondForm({ value, onChange, onSubmit, busy }: {
+export function BondForm({ value, onChange, onSubmit, busy, submitLabel = 'Calculate bond price' }: {
   value: PricingRequest; onChange: (value: PricingRequest) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void; busy: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void; busy: boolean; submitLabel?: string;
 }) {
   const bond = value.bond;
   const zero = bond.kind === 'zero_coupon';
@@ -84,6 +84,6 @@ export function BondForm({ value, onChange, onSubmit, busy }: {
       <p className="small">This fixed INR curve requires an INR bond and a valuation date on or after the snapshot. Custom curves belong to the analytics workspace.</p>
     </div>}
     </fieldset>
-    <button className="primary" type="submit" disabled={busy}>{busy ? 'Calculating valuation…' : 'Calculate bond price'} <span aria-hidden="true">→</span></button>
+    <button className="primary" type="submit" disabled={busy}>{busy ? 'Calculating valuation…' : submitLabel} <span aria-hidden="true">→</span></button>
   </form>;
 }

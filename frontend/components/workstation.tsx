@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { YieldSolver } from './bond-analytics';
 import { BondForm } from './bond-form';
 import { ValuationResults } from './valuation-results';
 import { health, post } from '../lib/api';
@@ -67,7 +68,7 @@ export function Workstation() {
     {error && <div className="error" role="alert"><strong>Valuation failed</strong><p>{error}</p></div>}
     <div className="workstation-grid">
       <BondForm value={request} onChange={change} onSubmit={calculate} busy={busy} />
-      <div aria-busy={busy}><ValuationResults result={result} /></div>
+      <div className="results" aria-busy={busy}><ValuationResults result={result} /><YieldSolver key={JSON.stringify(request)} request={request} /></div>
     </div>
     <footer className="workspace-footer">Deterministic valuation · Decimal arithmetic · Synthetic research presets</footer>
   </>;

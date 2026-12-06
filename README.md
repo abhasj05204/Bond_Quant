@@ -53,3 +53,5 @@ Phase 9 adds ordered batch valuation with sequential and process-based execution
 Phase 10 exposes the core through FastAPI. Install `requirements-api.txt`, run `make api`, and open http://localhost:8000/docs. See [HTTP API](docs/API.md) for request contracts, limits and Docker execution.
 
 Phase 11 connects the Next.js pricing workstation to the API. See [frontend setup](frontend/README.md) for local execution, synthetic presets, valuation output and exports.
+
+Phase 12 adds seven analytics destinations alongside the overview: pricing, cash flows, yield curve, risk, scenarios, demand and batch. All financial results are computed by the API; charts are approximate visualizations of exact returned decimal values. See [frontend guide](frontend/README.md).
