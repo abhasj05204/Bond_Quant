@@ -38,4 +38,4 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 --fail http://localhost:8000/health
           curl --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 --fail http://localhost:3000/
           cd frontend
-          npx playwright test tests/workstation.spec.cjs --workers=1
+          npx playwright test tests --workers=1
