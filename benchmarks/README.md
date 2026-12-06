@@ -18,4 +18,26 @@ At 10x the current 100,000-row cap (one million rows), materializing all inputs 
 
 Optimizations preserve 34-digit arithmetic and pricing formulas, skip unwanted serialization, reuse calendar registries per chunk and settlement curve time, and avoid spawning more workers than chunks. Full regression tests protect ordering, detailed output and malformed-row isolation.
 
-Measured results and numerical comparison remain pending completion of the benchmark workflows.
+## Measured results (December 6, 2026)
+
+Three repetitions per configuration; medians in seconds. All 36 timed cases succeeded and hashes match across versions, workers and repetitions.
+
+| Rows | Baseline 1 worker | Baseline 4 workers | Optimized 1 worker | Optimized 4 workers |
+|---:|---:|---:|---:|---:|
+| 1,000 | 0.675 | 0.458 | 0.787 | 0.578 |
+| 10,000 | 6.608 | 3.148 | 7.802 | 4.012 |
+| 100,000 | 66.863 | 30.299 | 77.725 | 38.986 |
+
+Raw repetitions, hashes, RSS and environment: [baseline.json](baseline.json), [optimized.json](optimized.json).
+
+Both runners used four logical CPUs and Python 3.12.12 on Ubuntu 24.04, but baseline was AMD EPYC 9V74 and optimized was AMD EPYC 7763. The optimized wall times are higher; this uncontrolled comparison cannot establish the causal performance effect of the changes. No speedup against baseline is claimed. On the optimized runner, four workers are 1.99x faster than one at 100k (2,565 rows/s); median parent peak RSS is 231.73 MiB (one worker) or 243.79 MiB (four), and largest child peak is 127.29 MiB (not aggregate memory).
+
+## Profiling evidence
+
+At 1,000 rows, baseline recorded 2,417,091 function calls; optimized recorded 1,755,691 (27.4% fewer). Serialization cumulative time was 0.267s vs 0.068s, and working-decimal validations fell from 68,800 to 24,000. Discounting remained a major cumulative cost (8,000 calls in each profile). Profile wall times are hardware-dependent and profiling adds overhead.
+
+A linear, explicitly unmeasured extrapolation of optimized 100k throughput to one million rows gives about 390 seconds with four workers, ignoring partition setup, I/O and memory pressure. The existing limit prevents a single million-row batch. See scaling architecture above.
+
+## Controlled comparison
+
+A same-runner comparison of the baseline and optimized implementation is configured to eliminate the observed CPU-model confound. Until its results are available, treat the two archived matrices as independent measurements rather than a causal before/after speedup test.
