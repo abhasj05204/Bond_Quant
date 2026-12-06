@@ -76,3 +76,21 @@ class BatchPricingTests(unittest.TestCase):
                                       capture_output=True, text=True)
             self.assertEqual(single.stdout, parallel.stdout)
             self.assertEqual(json.loads(parallel.stdout)["failed"], 1)
+
+    def test_summary_serialization_parity(self):
+        for raw in self.requests:
+            result = price_bond(PricingRequest.from_mapping(raw))
+            expected = result.as_dict()
+            expected.pop("cashflows")
+            self.assertEqual(result.as_dict(include_cashflows=False), expected)
+
+    def test_chunked_calendar_detail_parity(self):
+        from datetime import date
+        calendar = HolidayCalendar("CUSTOM", holidays={date(2026, 7, 1)})
+        rows = [dict(raw, bond=dict(raw["bond"], calendar_id="CUSTOM"))
+                for raw in self.requests[:1]] * 65
+        rows[32] = {}
+        expected = price_batch(rows, calendars=(calendar,), include_cashflows=True)
+        self.assertEqual(expected["succeeded"], 64)
+        self.assertEqual(price_batch(rows, calendars=(calendar,), workers=3,
+                                     include_cashflows=True), expected)
