@@ -1,6 +1,5 @@
 """Ordered batch valuation using the same single-bond pricing engine."""
 from concurrent.futures import ProcessPoolExecutor
-from itertools import repeat
 from multiprocessing import get_context
 
 from bondquant.calendars import CalendarRegistry
@@ -13,15 +12,19 @@ MAX_WORKERS = 32
 CHUNK_SIZE = 32
 
 
-def _price_row(index, raw, calendars, include_cashflows):
+def _price_row(index, raw, registry, include_cashflows):
     try:
         request = raw if isinstance(raw, PricingRequest) else PricingRequest.from_mapping(raw)
-        result = price_bond(request, CalendarRegistry(calendars)).as_dict()
-        if not include_cashflows:
-            result.pop("cashflows")
+        result = price_bond(request, registry).as_dict(include_cashflows=include_cashflows)
         return {"index": index, "status": "ok", "result": result}
     except InputError as exc:
         return {"index": index, "status": "error", "error": exc.as_dict()}
+
+
+def _price_chunk(start, requests, calendars, include_cashflows):
+    registry = CalendarRegistry(calendars)
+    return [_price_row(start + offset, raw, registry, include_cashflows)
+            for offset, raw in enumerate(requests)]
 
 
 def price_batch(requests, *, workers=1, calendars=(), include_cashflows=False):
@@ -33,10 +36,10 @@ def price_batch(requests, *, workers=1, calendars=(), include_cashflows=False):
     if type(include_cashflows) is not bool:
         raise InputError("include_cashflows", "expected a boolean")
     calendars = tuple(calendars)
-    CalendarRegistry(calendars)  # Reject invalid shared configuration before dispatch.
-    workers = min(workers, len(requests))
+    registry = CalendarRegistry(calendars)  # Reject invalid shared configuration before dispatch.
+    workers = min(workers, (len(requests) + CHUNK_SIZE - 1) // CHUNK_SIZE)
     if workers == 1:
-        rows = [_price_row(i, raw, calendars, include_cashflows)
+        rows = [_price_row(i, raw, registry, include_cashflows)
                 for i, raw in enumerate(requests)]
     else:
         # Spawn avoids inherited process state and works on Windows as well.
@@ -46,9 +49,11 @@ def price_batch(requests, *, workers=1, calendars=(), include_cashflows=False):
             window = workers * CHUNK_SIZE * 4
             for start in range(0, len(requests), window):
                 stop = min(start + window, len(requests))
-                rows.extend(pool.map(_price_row, range(start, stop), requests[start:stop],
-                                     repeat(calendars), repeat(include_cashflows),
-                                     chunksize=CHUNK_SIZE))
+                futures = [pool.submit(_price_chunk, i, requests[i:min(i + CHUNK_SIZE, stop)],
+                                       calendars, include_cashflows)
+                           for i in range(start, stop, CHUNK_SIZE)]
+                for future in futures:
+                    rows.extend(future.result())
     succeeded = sum(row["status"] == "ok" for row in rows)
     return {"total": len(rows), "succeeded": succeeded,
             "failed": len(rows) - succeeded, "results": rows}
