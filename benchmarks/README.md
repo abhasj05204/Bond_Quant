@@ -40,4 +40,15 @@ A linear, explicitly unmeasured extrapolation of optimized 100k throughput to on
 
 ## Controlled comparison
 
-A same-runner comparison of the baseline and optimized implementation is configured to eliminate the observed CPU-model confound. Until its results are available, treat the two archived matrices as independent measurements rather than a causal before/after speedup test.
+The [paired workflow](https://github.com/abhasj05204/Bond_Quant/actions/runs/47623925704) completed successfully on AMD EPYC 9V45, Python 3.12.12. Both revisions ran on the same runner, alternating order for repeated cases. Raw evidence: [paired.json](paired.json).
+
+| Rows | Workers | Baseline (s) | Optimized (s) | Speedup |
+|---:|---:|---:|---:|---:|
+| 1,000 | 1 | 0.492 | 0.424 | 1.160x |
+| 1,000 | 4 | 0.348 | 0.328 | 1.060x |
+| 10,000 | 1 | 5.045 | 4.185 | 1.206x |
+| 10,000 | 4 | 2.361 | 1.989 | 1.187x |
+| 100,000 | 1 | 50.160 | 43.297 | 1.159x |
+| 100,000 | 4 | 23.110 | 19.539 | 1.183x |
+
+The 1k and 10k cases report medians of three repetitions; 100k has one paired repetition per worker configuration. All paired hashes matched. The 100k four-worker run achieved 5,118 rows/s and 15.45% lower wall time (1.183x speedup). This is same-runner evidence, not a universal hardware-independent guarantee. The separate three-repetition matrices above remain the memory and repeatability evidence. A linear extrapolation on the paired runner gives about 195 seconds for one million rows, excluding extra overhead; the conservative earlier runner projection remains about 390 seconds. Neither is measured at one million rows.
