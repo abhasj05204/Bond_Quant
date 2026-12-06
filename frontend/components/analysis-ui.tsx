@@ -57,12 +57,53 @@ export function JsonEditor({ label, value, onChange }: { label: string; value: s
 }
 
 export function readJson(text: string): unknown {
-  // Do not silently round decimal JSON numbers in browser uploads.
-  // JSON.parse is used only after checking every unquoted numeric token.
-  const unquoted = text.replace(/"(?:[^"\\]|\\.)*"/g, '""');
-  const tokens = unquoted.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) || [];
-  if (tokens.some(x => !/^-?\d+$/.test(x) || !Number.isSafeInteger(Number(x))))
-    throw new Error('Use quoted strings for decimals and large integers.');
+  // Validate duplicate keys before JSON.parse can silently discard them.
+  if (new TextEncoder().encode(text).length > 2 * 1024 * 1024) throw new Error('JSON exceeds 2 MiB.');
+  let index = 0;
+  const skip = () => { while (/\s/.test(text[index] ?? '') && index < text.length) index++; };
+  function stringToken(): string {
+    const start = index++;
+    while (index < text.length) {
+      const char = text[index++];
+      if (char === '\\') index++;
+      else if (char === '"') return JSON.parse(text.slice(start, index)) as string;
+    }
+    throw new Error('Unterminated JSON string.');
+  }
+  function value(depth: number): void {
+    skip();
+    if (depth > 32) throw new Error('JSON nesting exceeds 32 levels.');
+    if (text[index] === '"') { stringToken(); return; }
+    if (text[index] === '{' || text[index] === '[') {
+      const object = text[index++] === '{';
+      const close = object ? '}' : ']';
+      const keys = new Set<string>();
+      skip();
+      if (text[index] === close) { index++; return; }
+      for (;;) {
+        skip();
+        if (object) {
+          if (text[index] !== '"') throw new Error('Expected JSON object key.');
+          const key = stringToken();
+          if (keys.has(key)) throw new Error('Duplicate JSON field: ' + key);
+          keys.add(key);
+          skip();
+          if (text[index++] !== ':') throw new Error('Expected colon.');
+        }
+        value(depth + 1);
+        skip();
+        const separator = text[index++];
+        if (separator === close) return;
+        if (separator !== ',') throw new Error('Expected JSON separator.');
+      }
+    }
+    const token = /^[^\s,}\]]+/.exec(text.slice(index))?.[0];
+    if (!token) throw new Error('Expected JSON value.');
+    index += token.length;
+    if (/^-?\d/.test(token) && (!/^-?\d+$/.test(token) || !Number.isSafeInteger(Number(token))))
+      throw new Error('Use quoted strings for decimals and large integers.');
+  }
+  value(0);
   return JSON.parse(text);
 }
 

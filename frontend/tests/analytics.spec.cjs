@@ -44,3 +44,16 @@ test('curve editing, yield solving and batch error isolation', async ({page})=>{
   await expect(page.getByText('1 matching rows')).toBeVisible();
   await expect(page.getByRole('region',{name:'Batch results'})).toContainText('missing fields');
 });
+
+test('portfolio editor rejects ambiguous and rounded inputs before sending', async ({page})=>{
+  await page.goto(base+'/batch');
+  for(const [raw,message] of [
+    ['[{"bond":{},"bond":{}}]','Duplicate JSON field'],
+    ['[{"face_value":0.1234567890123456789}]','Use quoted strings'],
+    ['['.repeat(34)+'0'+']'.repeat(34),'JSON nesting'],
+  ]){
+    await page.getByLabel('Pricing requests JSON array').fill(raw);
+    await page.getByRole('button',{name:'Run batch pricing'}).click();
+    await expect(page.getByRole('alert').filter({hasText:'Analysis failed'})).toContainText(message);
+  }
+});

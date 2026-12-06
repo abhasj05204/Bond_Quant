@@ -25,7 +25,6 @@ jobs:
       - name: Install browser test tools
         working-directory: frontend
         run: |
-          npm install --no-save --package-lock=false @playwright/test@1.51.1
           npx playwright install --with-deps chromium
       - name: Test live pricing workstation
         run: |
