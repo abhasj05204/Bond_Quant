@@ -1,0 +1,43 @@
+name: Paired benchmark
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/benchmark-paired.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Compare both revisions on the same runner
+        run: |
+          git worktree add --detach /tmp/bondquant-baseline 35fa6e3328e12dca6f06cfe31d076929e7658940
+          python - <<'PY'
+          import json, os, statistics, subprocess, sys
+          from pathlib import Path
+          roots = [Path('/tmp/bondquant-baseline'), Path.cwd()]
+          out = []
+          for size in (1000, 10000, 100000):
+              for workers in (1, 4):
+                  samples = [[], []]
+                  for rep in range(3 if size < 100000 else 1):
+                      for i in ((0,1) if rep % 2 == 0 else (1,0)):
+                          root = roots[i]
+                          env = dict(os.environ, PYTHONPATH=str(root/'src'))
+                          data = json.loads(subprocess.check_output([sys.executable, str(root/'benchmarks/run.py'), '--case', str(size), str(workers)], cwd=root, env=env, text=True))
+                          samples[i].append(data)
+                  assert len({s['sha256'] for group in samples for s in group}) == 1
+                  base, opt = [statistics.median(s['seconds'] for s in group) for group in samples]
+                  out.append(dict(size=size, workers=workers, baseline_seconds=base, optimized_seconds=opt, speedup=base/opt, samples=samples))
+                  print(json.dumps(out[-1]), flush=True)
+          print('PAIRED_START')
+          print(json.dumps(dict(cpu=next(line for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')), python=sys.version, results=out)))
+          print('PAIRED_END')
+          PY
