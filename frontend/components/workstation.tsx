@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { YieldSolver } from './bond-analytics';
 import { BondForm } from './bond-form';
 import { ValuationResults } from './valuation-results';
-import { health, post } from '../lib/api';
+import { health, post, publicDemo, requestTimeout } from '../lib/api';
 import type { PricingRequest, PricingResult } from '../lib/pricing';
 import presets from '../lib/samples.json';
 
@@ -40,7 +40,7 @@ export function Workstation() {
     setBusy(true);
     setError('');
     setResult(null);
-    const timer = setTimeout(() => controller.abort('timeout'), 30000);
+    const timer = setTimeout(() => controller.abort('timeout'), publicDemo ? requestTimeout : 30000);
     try {
       const priced = await post<PricingResult>('/v1/price', { request }, controller.signal);
       if (active.current === controller) {
