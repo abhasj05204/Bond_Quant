@@ -2,7 +2,7 @@ name: Empirical benchmark
 on:
   push:
     branches: [develop]
-    paths: ['benchmarks/run.py', 'src/bondquant/batch.py', 'src/bondquant/pricing/engine.py']
+    paths: ['.github/workflows/benchmark.yml', 'benchmarks/run.py', 'src/bondquant/batch.py', 'src/bondquant/pricing/engine.py']
 permissions:
   contents: read
 jobs:
