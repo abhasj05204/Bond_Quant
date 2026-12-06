@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { post } from '../lib/api';
+import { post, requestTimeout } from '../lib/api';
 import { amount, previewAmount } from '../lib/pricing';
 
 export function useAnalysis<T>() {
@@ -20,7 +20,7 @@ export function useAnalysis<T>() {
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
-    const timer = setTimeout(() => controller.abort('timeout'), 60000);
+    const timer = setTimeout(() => controller.abort('timeout'), requestTimeout);
     try {
       const data = await post<T>(path, payload, controller.signal);
       if (active.current === controller) setResult(data);
