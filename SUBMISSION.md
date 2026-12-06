@@ -3,7 +3,7 @@
 Candidate Name: Harshita Jaiswal
 Institution & Roll Identifier: Vellore Institute of Technology Bhopal | 23bce11331
 GitHub Repository Link: https://github.com/abhasj05204/Bond_Quant
-Target Commit Hash: 4a693924b27ea15779c14594f0de8d7458b557ae (code revision; final frozen report-inclusive SHA supplied separately to the coordinator)
+Target Commit Hash: 8456439eb7317a133702bbce9093e262117783d3 (pre-freeze source/report revision; the final report-inclusive commit SHA is supplied to the coordinator separately; no source changes after this revision)
 
 ## 1. Problem Definition
 Build a deterministic, high-throughput bond valuation engine handling market data, term-sheet conventions, day counts, cash-flow schedules and demand elasticity.
