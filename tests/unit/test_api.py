@@ -75,3 +75,29 @@ class APITests(unittest.TestCase):
         for payload in ({"requests": [self.request], "workers": 5},
                         {"requests": [{}] * 1001}):
             self.assertEqual(self.client.post("/v1/batch", json=payload).status_code, 422)
+
+    def test_adversarial_envelopes(self):
+        for endpoint in ("validate", "price", "cashflows", "yield", "curve", "risk", "scenarios", "demand", "batch"):
+            for payload in (None, [], {"unexpected": True}):
+                with self.subTest(endpoint=endpoint, payload=payload):
+                    response = self.client.post("/v1/" + endpoint, content=json.dumps(payload),
+                                                headers={"Content-Type": "application/json"})
+                    self.assertEqual(response.status_code, 422)
+                    self.assertIn("error", response.json())
+
+    def test_cors_denies_unlisted_origin(self):
+        response = self.client.options("/v1/price", headers={
+            "Origin": "https://untrusted.invalid", "Access-Control-Request-Method": "POST"})
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn("access-control-allow-origin", response.headers)
+
+    def test_batch_busy_returns_structured_error(self):
+        from bondquant.api import batch_slots
+        self.assertTrue(batch_slots.acquire(blocking=False))
+        try:
+            response = self.client.post("/v1/batch", json={"requests": [self.request]})
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["error"]["code"], "busy")
+        finally:
+            batch_slots.release()
+        self.assertEqual(self.client.post("/v1/batch", json={"requests": [self.request]}).status_code, 200)
