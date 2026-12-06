@@ -65,3 +65,11 @@ The generated browser workflow used ubuntu-latest with Playwright 1.51.1. Run 47
 ## Phase 13 — Strict browser JSON and dependency remediation
 
 The generated Phase 12 JSON editor used JSON.parse after checking numeric tokens. Duplicate keys were silently collapsed before reaching the strict Python parser. Phase 13 added duplicate-key detection (including escaped keys), depth and size limits and browser regression coverage. The dependency audit run 47620799615 found three npm package findings and 18 Python advisory entries. Isolated resolution run 47621166736 produced an audited npm lockfile and compatible Python pins, with no known vulnerabilities reported in that environment. The committed versions require a full regression run; audits are not a guarantee of application security.
+
+## Phase 14 — Benchmark trigger and controlled comparison
+
+The generated benchmark workflow initially omitted its own path from the push filter. No benchmark was triggered when that workflow was added. Commit 35fa6e3 corrected the path filter; run 47623154384 then executed successfully. Separate baseline and optimized jobs used different CPU models (EPYC 9V74 and 7763), making raw timing differences unsuitable as a causal optimization claim. A same-runner comparison (47623925704, EPYC 9V45) isolated hardware differences, alternated execution order for repeated cases, and checked exact result hashes. The 100k paired case used one repetition, so the result is reported as an observation rather than a universal speed guarantee.
+
+## Phase 15 — Submission verification
+
+ChatGPT (GPT-6.2) assisted with the evaluation timing gate, final documentation and repository verification. A fresh checkout and Python setup plus the sample took 10.479s on run 47626186759. The candidate supplied the registration details. Public cloud hosting is excluded from the competition submission; no public production-security claim is made. The final target commit SHA must be recorded outside the commit itself to avoid self-reference.
