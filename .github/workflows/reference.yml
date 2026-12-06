@@ -1,7 +1,7 @@
 name: Financial reference checks
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, deployment]
   pull_request:
 permissions:
   contents: read
