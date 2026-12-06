@@ -2,11 +2,11 @@
 
 Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Engine.
 
-BondQuant is a fixed-income valuation engine with a REST API and pricing workstation. The financial core will remain independent of the web application.
+BondQuant is a fixed-income valuation engine with a REST API and pricing workstation. The financial core is independent of the web application.
 
 ## Run the engine
 
-Requires Python 3.12+ and Make. No third-party Python packages are needed for this phase.
+Requires Python 3.12 (CI pins 3.12.12) and Make. The core sample needs no third-party packages.
 
 ```sh
 make run
@@ -27,7 +27,7 @@ python -m bondquant price --input data/samples/fixed_rate.json
 python -m unittest discover -s tests -v
 ```
 
-`make run` now executes five synthetic flat-yield and curve valuations plus bond-linked demand estimation. The final evaluation command must complete within 180 seconds, including required setup. `make validate` and the `smoke` CLI remain available for input checks.
+`make run` now executes five synthetic flat-yield and curve valuations plus bond-linked demand estimation. The evaluation workflow enforces a 180-second budget including clean repository checkout, Python setup and sample execution. On GitHub Actions run 47624946054 (revision a73421b), the total was 8.536 seconds (8.071 setup, 0.465 sample). Runner provisioning and optional web deployment are outside this measurement. [Evaluation evidence](https://github.com/abhasj05204/Bond_Quant/actions/runs/47624946054). `make validate` and the `smoke` CLI remain available for input checks.
 
 ## Structure
 
@@ -35,10 +35,10 @@ python -m unittest discover -s tests -v
 - `tests`: automated checks
 - `data/samples`: synthetic sample inputs
 - `frontend`: Next.js dashboard foundation
-- `benchmarks`: benchmark scripts and measured outputs (planned)
+- `benchmarks`: reproducible benchmark scripts, raw measurements and paired comparison
 - `docs`: architecture, development plan and AI audit
 
-The pricing flow will be term validation → conventions → schedule → cash flows → discounting → valuation → analytics. CLI and API will call the same core.
+The pricing flow is term validation → conventions → schedule → cash flows → discounting → valuation → analytics. CLI and API call the same core.
 
 ## Development status
 
