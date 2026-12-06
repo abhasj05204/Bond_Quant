@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('pricing workstation uses the real API and invalidates obsolete results', async ({ page }) => {
-  await page.goto('http://localhost:3000');
+  await page.goto('http://localhost:3000/pricing');
   await expect(page.getByRole('status')).toContainText('API online');
   await page.getByRole('button', { name: 'Calculate bond price' }).click();
   await expect(page.getByText('Calculated', { exact: true })).toBeVisible();
