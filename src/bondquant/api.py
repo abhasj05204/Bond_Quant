@@ -11,6 +11,7 @@ from bondquant.batch import price_batch
 from bondquant.calendars import CalendarRegistry, HolidayCalendar
 from bondquant.cashflows import generate_cashflows
 from bondquant.domain.errors import InputError
+from bondquant.demo_guard import DEMO_BATCH_ROWS, DEMO_WORKERS, DemoGuard, limit_demo_workload
 from bondquant.domain.io import decode_json, request_summary
 from bondquant.domain.market import MarketSnapshot
 from bondquant.domain.request import PricingRequest
@@ -27,13 +28,17 @@ from bondquant.risk.numerical import analyze_risk
 from bondquant.risk.scenarios import DEFAULT_SHOCKS, scenarios
 
 MAX_BODY = 2 * 1024 * 1024
-MAX_BATCH_ROWS = 1000
+PUBLIC_DEMO = os.getenv("BONDQUANT_PUBLIC_DEMO") == "1"
+MAX_BATCH_ROWS = DEMO_BATCH_ROWS if PUBLIC_DEMO else 1000
+MAX_BATCH_WORKERS = DEMO_WORKERS if PUBLIC_DEMO else 4
 batch_slots = BoundedSemaphore(1)
 
 app = FastAPI(title="BondQuant API", version=__version__,
               description="Exact-decimal fixed-income valuation. Financial numbers are returned as strings.")
 origins = [origin.strip() for origin in os.getenv(
     "BONDQUANT_CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()]
+if PUBLIC_DEMO:
+    app.add_middleware(DemoGuard)
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
                    allow_headers=["Content-Type"], allow_credentials=False)
 
@@ -53,7 +58,10 @@ async def json_body(request: Request):
         if len(raw) + len(chunk) > MAX_BODY:
             raise InputError("request", "body exceeds 2 MiB limit", "request_too_large")
         raw.extend(chunk)
-    return decode_json(bytes(raw))
+    body = decode_json(bytes(raw))
+    if PUBLIC_DEMO:
+        limit_demo_workload(body)
+    return body
 
 
 def calendars(data):
@@ -164,9 +172,9 @@ def batch(body=Depends(json_body)):
     requests = data["requests"]
     workers = data.get("workers", 1)
     if not isinstance(requests, list) or not 1 <= len(requests) <= MAX_BATCH_ROWS:
-        raise InputError("requests", "HTTP batches support 1 to 1000 rows; use CLI for larger portfolios")
-    if type(workers) is not int or not 1 <= workers <= 4:
-        raise InputError("workers", "HTTP batches support 1 to 4 workers")
+        raise InputError("requests", f"HTTP batches support 1 to {MAX_BATCH_ROWS} rows; use CLI for larger portfolios")
+    if type(workers) is not int or not 1 <= workers <= MAX_BATCH_WORKERS:
+        raise InputError("workers", f"HTTP batches support 1 to {MAX_BATCH_WORKERS} workers")
     if not batch_slots.acquire(blocking=False):
         raise InputError("batch", "another batch is running", "busy")
     try:
